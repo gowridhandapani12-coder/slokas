@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Goda Stuti</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="sloka.css">
+<script src="auth.js"></script>
+<style>
+.rivers{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.rv{border-radius:12px;padding:10px 12px;background:var(--surface-2)}
+.rv b{display:block;font-family:var(--f-display);font-weight:600}
+.rv span{font-size:.8rem;color:var(--muted)}
+.pair{font-family:var(--f-verse);font-size:1.15rem;color:var(--terra-ink);line-height:1.7;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<template id="overview">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Svāmi Vedānta Deśika · Sanskrit · taniyan + 29 verses</p>
+          <div class="ttl" id="heroTitle"></div>
+          <h1>Goda Stuti</h1>
+          <p class="lead" style="margin-top:8px">Deśika's praise of Godā, Āṇḍāḷ of Śrīvilliputtūr: Periyāḻvār's daughter, who wore the garland before sending it to the Lord and then married Raṅganātha himself. Deśika says he meant to stay silent, but her qualities would not let him (verse 2).</p>
+        </div>
+        <div class="card ring" id="ringCard"></div>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><span>Composed by</span><b>Vedānta Deśika</b><span>signs as “Veṅkaṭeśa” in verse 29</span></div>
+        <div class="fact"><span>Goddess</span><b>Godā · Āṇḍāḷ</b><span>daughter of Viṣṇucitta (Periyāḻvār)</span></div>
+        <div class="fact"><span>Place</span><b>Śrīvilliputtūr</b><span>and Śrīraṅgam, where she joined Raṅganātha</span></div>
+        <div class="fact"><span>Metres</span><b>Vasantatilakā · Mālinī</b><span>verses 1–27 · 28–29</span></div>
+        <div class="fact"><span>Known as</span><b>Sūḍikkoḍutta Nācciyār</b><span>“she who wore it, then gave it” — verses 14–21</span></div>
+        <div class="fact"><span>Learning from</span><b>Sunder Kidāmbi</b><span>her Tamil PDF (prapatti.com)</span></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>The shape of the hymn</h2><span class="muted" style="font-size:.85rem">Tap a block to open it</span></div>
+        <div class="gems" id="gems" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>Six rivers in verse 6</h2><span class="muted" style="font-size:.85rem">each name is a pun</span></div>
+        <p class="muted" style="margin:6px 0 12px">Deśika hides river names in one verse, and ends with Godā (the Godāvarī) being the Narmadā too:</p>
+        <div class="rivers" id="rivers"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>The garland she wore first</h2>
+          <p class="muted" style="margin:6px 0 12px">Verses 14–21 are all about the garland Godā wore before it went to Raṅganātha:</p>
+          <div class="tip"><b>14</b> bees leave his Vaijayantī for it · <b>15</b> it beats the Vaijayantī · <b>16</b> bees sound a wedding band · <b>17</b> he bows his head to wear it · <b>18</b> it crowns him like an abhiṣeka · <b>19</b> it gives fragrance to “the source of all fragrance” · <b>20</b> it looks like a blue-lily garland · <b>21</b> poets argue which of the two garlands won.</div>
+        </div>
+        <div class="card">
+          <h2>A mother's love</h2>
+          <p class="muted" style="margin:6px 0 12px">Verse 27, the last vasantatilakā verse:</p>
+          <div class="pair" id="mother"></div>
+          <p style="margin-top:8px">“Out of overflowing love, a mother feeds her child even when it has bitten her breast.” So it is right that Godā protects even one who has done wrong.</p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>Remember the openings</h2>
+          <p class="muted" style="margin:6px 0 14px">The first sound of each verse, in order.</p>
+          <div class="mn" id="openings"></div>
+        </div>
+        <div class="card">
+          <h2>The story in the verses</h2>
+          <div class="tip"><b>1</b> I surrender to Godā · <b>2–4</b> grant me speech · <b>5–8</b> her words, her poems, her love · <b>9–13</b> her birth, her father's gift, her river, her wedding · <b>14–21</b> the garland · <b>22–23</b> the divine couple · <b>24–27</b> she pleads for us · <b>28</b> her form · <b>29</b> the fruit.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>Pictures in the hymn</h2><span class="muted" style="font-size:.85rem">Tap one to see the word in its verse</span></div>
+        <div class="icons" id="icons" style="margin-top:14px"></div>
+      </div>
+</template>
+<script>
+const SLOKA = (() => {
+// "dv|meaning|breakdown; dv|meaning; …" → [[dv, meaning, breakdown], …]. A ";" inside a meaning stays with it.
+const W = s => s.split(";").reduce((a, x) => { if (!x.includes("|")) { a[a.length - 1][1] += ";" + x; return a; } a.push(x.split("|").map(y => y.trim())); return a; }, []).map(([dv, g, b]) => [dv, g, b || g]);
+const VT = {meter:"vasantatilaka", pat:"GGLGLLLGLLGLGx", meterNote:"Vasantatilakā: 14 syllables a quarter — long–long–short–long, short–short–short–long, short–short–long, short–long–long."};
+const ML = {meter:"malini", pat:"LLLLLLGGGLGGLGx", meterNote:"Mālinī: 15 syllables a quarter — six short, then long–long, long–short–long–long–short–long–long, with a pause after the 8th."};
+const ANU = {meter:"anushtubh", pat:undefined, meterNote:"Anuṣṭubh: 8 syllables a quarter, two quarters a line."};
+const v = (n, hook, tip, q, en, ta, extra) => Object.assign({id:"v" + n, n:String(n), label:"Verse " + n, hook, tip, lines:q.map(W), en, ta}, VT, extra || {});
+const VERSES = [
+ Object.assign({id:"t0", n:"ॐ", label:"Taniyan", short:"Taniyan", kind:"dhyana", part:"Taniyan",
+  hook:"May Veṅkaṭanātha, lion among poets, best of Vedānta teachers, dwell in my heart.",
+  tip:"The taniyan for Deśika, said before every Deśika stotra. <b>kavi-tārkika-kesarī</b> — lion among poets and logicians — is his title.",
+  lines:[W("श्रीमान्|the glorious; वेङ्कटनाथार्यः|teacher Veṅkaṭanātha|veṅkaṭa-nātha · ārya; कवितार्किककेसरी|lion among poets and logicians|kavi · tārkika · kesarin"),
+         W("वेदान्ताचार्यवर्यो|the best of Vedānta teachers|vedānta · ācārya · varya; मे|my; सन्निधत्तां|may (he) dwell|sannidhattām; सदा|always; हृदि|in the heart|hṛd")],
+  en:"May the glorious teacher Veṅkaṭanātha, lion among poets and logicians, best of the teachers of Vedānta, always dwell in my heart.",
+  ta:"கவிதார்க்கிக சிம்மமும், வேதாந்த ஆசாரியர்களில் சிறந்தவருமான ஸ்ரீமான் வேங்கடநாத ஆசாரியர் எப்போதும் என் இதயத்தில் வீற்றிருக்கட்டும்."}, ANU),
+ v(1, "I, who have no other refuge, surrender to Godā — wish-creeper of Viṣṇucitta's family, a second Lakṣmī.",
+  "Three pictures of Godā: a <b>kalpa-vallī</b> (wish-giving creeper) born in Viṣṇucitta's family; joined to Raṅganātha as a creeper to a <b>hari-candana</b> (sandal) tree; Earth (<b>kṣamā</b>) herself, a second Lakṣmī. Ends <b>ananya-śaraṇaḥ śaraṇaṃ prapadye</b>.",
+  ["श्रीविष्णुचित्तकुलनन्दनकल्पवल्लीं|the wish-giving creeper that delights Viṣṇucitta's family|viṣṇucitta = Periyāḻvār · kula · nandana · kalpa-vallī",
+   "श्रीरङ्गराजहरिचन्दनयोगदृश्याम्|seen joined to Raṅgarāja, the sandal tree|raṅga-rāja · hari-candana = sandal tree · yoga · dṛśya",
+   "साक्षात्क्षमां|Earth herself|sākṣāt · kṣamā = earth; patience; करुणया|in her compassion; कमलामिवान्यां|like another Kamalā (Lakṣmī)|kamalām · iva · anyām",
+   "गोदामनन्यशरणः|I, with no other refuge, to Godā|godām · ananya-śaraṇa; शरणं|as refuge; प्रपद्ये|I surrender"],
+  "I, who have no other refuge, take refuge in Godā — the wish-giving creeper that delights the family of Viṣṇucitta, seen joined to Raṅgarāja as a creeper to a sandal tree, Earth herself, in her compassion like a second Lakṣmī.",
+  "விஷ்ணுசித்தரின் குலத்தை மகிழ்விக்கும் கற்பகக் கொடியும், சந்தன மரம் போன்ற ரங்கராஜனோடு இணைந்து காணப்படுபவளும், கருணையால் இன்னொரு லக்ஷ்மி போன்ற பூமித்தாயுமான கோதையை, வேறு புகலில்லாத நான் சரணடைகிறேன்."),
+ v(2, "Your greatness doesn't fit even in the Vedas' words, let alone mine. I know this — yet your qualities break my silence.",
+  "Deśika's reason for writing: <b>mauna-druhaḥ</b> — her qualities are “enemies of silence”; they <b>mukharayanti</b>, make him talkative.",
+  ["वैदेशिकः|a stranger|vaideśika = foreigner; श्रुतिगिरामपि|even to the words of the Vedas|śruti · girām · api; भूयसीनां|many as they are|bhūyasī",
+   "वर्णेषु|in the letters (of words); माति|fits|mā = measure; महिमा|the greatness; न|not; हि|indeed; मादृशां|of people like me|mādṛś; ते|your",
+   "इत्थं|thus; विदन्तमपि|even though I know|vidat · api; मां|me; सहसैव|all at once|sahasā · eva; गोदे|O Godā",
+   "मौनद्रुहो|enemies of silence|mauna · druh; मुखरयन्ति|make me speak|mukhara = talkative; गुणास्त्वदीयाः|your qualities|guṇāḥ · tvadīya"],
+  "Your greatness is a stranger even to the many words of the Vedas; it surely cannot fit in the letters of people like me. Though I know this, O Godā, your qualities — enemies of silence — suddenly make me speak.",
+  "பல வேத வாக்குகளுக்கும் உன் மகிமை அந்நியமானது; என் போன்றோரின் சொற்களில் அது அடங்காது. இதை அறிந்திருந்தும், கோதையே, மௌனத்தின் பகைவர்களான உன் குணங்கள் என்னை உடனே பேச வைக்கின்றன."),
+ v(3, "Mother Godā, give me speech as sweet to your Lord's ears as the tinkling of your jewelled anklets.",
+  "His wish: words that sound like <b>maṇi-nūpura-śiñjita</b> — the tinkle of her jewelled anklets — and are <b>prasanna-madhura</b>, clear and sweet.",
+  ["त्वत्प्रेयसः|of your beloved|tvad · preyas; श्रवणयोरमृतायमानां|like nectar to the ears|śravaṇayoḥ · amṛtāyamāna",
+   "तुल्यां|equal; त्वदीयमणिनूपुरशिञ्जितानाम्|to the tinkling of your jewelled anklets|tvadīya · maṇi · nūpura · śiñjita",
+   "गोदे|O Godā; त्वमेव|you alone; जननि|O mother; त्वदभिष्टवार्हां|fit to praise you|tvad · abhiṣṭava · arha",
+   "वाचं|speech; प्रसन्नमधुरां|clear and sweet|prasanna · madhura; मम|to me; संविधेहि|grant|saṃ-vi-dhā"],
+  "O Godā, O mother, you alone grant me speech that is clear and sweet and fit to praise you — like nectar to your beloved's ears, equal to the tinkling of your jewelled anklets.",
+  "கோதையே, தாயே, உன் காதலனின் காதுகளுக்கு அமுதம் போன்றதும், உன் ரத்தினச் சிலம்பின் ஒலிக்கு நிகரானதும், உன்னைத் துதிக்கத் தகுந்ததும், தெளிவும் இனிமையும் கொண்டதுமான வாக்கை நீயே எனக்கு அருள்வாயாக."),
+ v(4, "Poets who bathe in your river of speech get Yamunā's power through Kṛṣṇa — and their words drip honey.",
+  "Her speech is a river: <b>sarasvatī</b> (speech; the river), with <b>yamunā-anubhāva</b> because it flows with <b>kṛṣṇa</b> (Kṛṣṇa; dark water). Poets bathe at its <b>tīrthas</b> (fords; teachers).",
+  ["कृष्णान्वयेन|through its link with Kṛṣṇa|kṛṣṇa · anvaya; दधतीं|having; यमुनानुभावं|the power of the Yamunā|yamunā · anubhāva",
+   "तीर्थैर्यथावदवगाह्य|having bathed properly, through the fords (teachers)|tīrthaiḥ · yathāvat · avagāhya; सरस्वतीं|in the river of speech; ते|your",
+   "गोदे|O Godā; विकस्वरधियां|of those whose minds blossom|vikasvara · dhī; भवतीकटाक्षात्|from your glance|bhavatī · kaṭākṣa",
+   "वाचः|the words; स्फुरन्ति|shine forth; मकरन्दमुचः|dripping honey|makaranda · muc; कवीनाम्|of poets"],
+  "O Godā, your speech is a Sarasvatī that has the power of the Yamunā through its link with Kṛṣṇa. Those who bathe in it properly, through good teachers, become poets with blossoming minds, and by your glance their words shine, dripping honey.",
+  "கோதையே, கிருஷ்ணனோடு உள்ள தொடர்பால் யமுனையின் பெருமை கொண்ட உன் வாக்கு எனும் சரஸ்வதி நதியில் ஆசாரியர்கள் மூலம் முறையாக நீராடிய கவிகளின் சொற்கள், உன் கடைக்கண் பார்வையால் தேன் சொட்ட மிளிர்கின்றன."),
+ v(5, "Why does Mukunda forgive us so quickly? Because he is bound by your hair-garland and your sweet words.",
+  "<b>ahnāya</b> — “at once” — Mukunda pities even long-time offenders. Two bonds hold him: her <b>mauli-dāman</b> (hair garland) and her words, sweet as <b>tantrī-nināda</b>, the sound of vīṇā strings.",
+  ["अस्मादृशामपकृतौ|in doing wrong, (to) people like us|asmādṛś · apakṛti; चिरदीक्षितानाम्|who have long been devoted|cira · dīkṣita",
+   "अह्नाय|at once; देवि|O goddess; दयते|shows mercy; यदसौ|that he; मुकुन्दः|Mukunda",
+   "तन्निश्चितं|that is surely because|tat · niścitam; नियमितस्तव|bound by your|niyamitaḥ · tava; मौलिदाम्ना|hair-garland|mauli · dāman",
+   "तन्त्रीनिनादमधुरैश्च|and by the sweet-as-vīṇā|tantrī · nināda · madhura · ca; गिरां|of words; निगुम्भैः|by the strands|nigumbha = stringing"],
+  "O goddess, if Mukunda at once shows mercy to people like us, long devoted to doing wrong, it is surely because he is bound by your hair-garland and by strands of your words, sweet as the sound of vīṇā strings.",
+  "தேவியே, நெடுங்காலமாகத் தவறு செய்வதில் ஈடுபட்ட எங்கள் போன்றோர் மீது முகுந்தன் உடனே இரங்குகிறான் என்றால், அது உன் கூந்தல் மாலையாலும், வீணை நாதம் போல் இனிய உன் சொற்கோவைகளாலும் அவன் கட்டுண்டதால்தான்."),
+ v(6, "You are Śoṇā, Tuṅgabhadrā, Sarasvatī, Virajā — and though you are Godā, you are Narmadā to your lover.",
+  "Six rivers as puns: <b>śoṇā</b> (red lips) · <b>tuṅga-bhadrā</b> (high and lovely) · <b>sarasvatī</b> (flowing speech) · <b>virajā</b> (pure) · <b>godā</b> · <b>narmadā</b> (giver of delight, narma).",
+  ["शोणाऽधरेऽपि|Śoṇā (red) in your lips|śoṇā · adhare · api; कुचयोरपि|and in your breasts|kucayoḥ · api; तुङ्गभद्रा|Tuṅgabhadrā (high and lovely)",
+   "वाचां|of words; प्रवाहनिवहेऽपि|in the flood|pravāha · nivahe · api; सरस्वती|Sarasvatī (full of flow); त्वम्|you (are)",
+   "अप्राकृतैरपि|with divine|aprākṛtaiḥ · api; रसैर्विरजा|feelings, Virajā (pure)|rasaiḥ · virajā; स्वभावात्|by nature|sva-bhāva",
+   "गोदाऽपि|though Godā|godā · api; देवि|O goddess; कमितुर्ननु|to your lover, surely|kamituḥ · nanu; नर्मदाऽसि|you are Narmadā (giver of delight)|narma-dā · asi"],
+  "You are Śoṇā (red) in your lips, Tuṅgabhadrā (high and lovely) in your breasts, Sarasvatī in your flood of words, and Virajā (pure) by nature, with divine feelings. Though you are Godā, O goddess, to your lover you are surely Narmadā — the giver of delight.",
+  "உதடுகளில் நீ சோணா (சிவப்பு); மார்பகங்களில் துங்கபத்திரா; சொல் வெள்ளத்தில் சரஸ்வதி; தெய்வீக உணர்வுகளால் இயல்பாகவே விரஜா (தூய்மையானவள்). தேவியே, கோதையாக இருந்தும், உன் காதலனுக்கு நீ நர்மதா — இன்பம் தருபவள்."),
+ v(7, "Vālmīki, born from an anthill, became king of poets. No wonder your poems, born of Earth herself, are so sweet.",
+  "Vālmīki came from a <b>valmīka</b> (anthill) — just the “ear” of the earth — and became the first poet. Godā is Earth herself (<b>vasudhā-ātman</b>), so her <b>prabandhas</b> (Tiruppāvai, Nācciyār Tirumoḻi) are honey from her lotus mouth.",
+  ["वल्मीकतः|from an anthill; श्रवणतो|from the ear|śravaṇa; वसुधात्मनस्ते|of you, the earth|vasudhā-ātman · te",
+   "जातो|born; बभूव|became; स|that; मुनिः|sage (Vālmīki); कविसार्वभौमः|emperor of poets|kavi · sārvabhauma",
+   "गोदे|O Godā; किमद्भुतमिदं|what wonder is this|kim · adbhutam · idam; यदमी|that these|yat · amī; स्वदन्ते|taste sweet|svad",
+   "वक्त्रारविन्दमकरन्दनिभाः|like honey from your lotus face|vaktra · aravinda · makaranda · nibha; प्रबन्धाः|poems"],
+  "That sage, born from an anthill — the mere ear of you who are Earth — became the emperor of poets. So, O Godā, what wonder is it that these poems of yours, like honey from your lotus face, taste so sweet?",
+  "பூமியான உன் காது போன்ற புற்றிலிருந்து பிறந்த அந்த முனிவர் (வால்மீகி) கவிச் சக்கரவர்த்தி ஆனார். கோதையே, உன் முகத் தாமரையின் தேன் போன்ற இந்தப் பிரபந்தங்கள் இனிப்பதில் என்ன வியப்பு?"),
+ v(8, "The Āḻvārs, your elders, sang their love as if they were you, and so filled the heart with romance.",
+  "The <b>guravaḥ</b> — her elders, the Āḻvārs — sang as if they were Godā (<b>bhavatī iva</b>), in the moods of <b>viraha</b> (separation) and <b>saṅgama</b> (union).",
+  ["भोक्तुं|to enjoy; तव|your; प्रियतमं|dearest beloved; भवतीव|like you|bhavatī · iva; गोदे|O Godā",
+   "भक्तिं|devotion; निजां|their own; प्रणयभावनया|imagining themselves in love|praṇaya · bhāvanā; गृणन्तः|declaring",
+   "उच्चावचैर्विरहसङ्गमजैरुदन्तैः|with high and low tales born of separation and union|ucca-avaca · viraha · saṅgama · ja · udanta",
+   "शृङ्गारयन्ति|fill with love; हृदयं|the heart; गुरवस्त्वदीयाः|your elders (the Āḻvārs)|guravaḥ · tvadīya"],
+  "O Godā, your elders, the Āḻvārs, longing like you to enjoy your dearest beloved, declared their devotion by imagining themselves in love; and with tales high and low of separation and union, they fill the heart with love.",
+  "கோதையே, உன் முன்னோர்களான ஆழ்வார்கள், உன்னைப் போலவே உன் அன்புக் காதலனை அனுபவிக்க விரும்பி, காதல் பாவனையால் தங்கள் பக்தியை வெளிப்படுத்தினர்; பிரிவும் கூடலும் பற்றிய ஏற்ற இறக்கமான கதைகளால் இதயத்தை சிருங்கார ரசத்தால் நிறைக்கின்றனர்."),
+ v(9, "Rising from Viṣṇucitta's ocean, pouring nectar through words — the wise call you Lakṣmī's sister, a second cool moon.",
+  "Viṣṇucitta's mind is an ocean; Godā rose from it as Lakṣmī and the moon rose from the milk ocean — so she is <b>payodhi-duhituḥ sahajā</b>, Lakṣmī's sister.",
+  ["मातः|O mother; समुत्थितवतीमधिविष्णुचित्तं|risen from Viṣṇucitta|samutthitavatī · adhi · viṣṇucitta",
+   "विश्वोपजीव्यममृतं|nectar that sustains the world|viśva · upajīvya · amṛta; वचसा|through words; दुहानाम्|milking out|duh",
+   "तापच्छिदं|that removes burning|tāpa · chid; हिमरुचेरिव|like the moon's|hima-ruc = cool-rayed; मूर्तिमन्यां|another form|mūrti · anya",
+   "सन्तः|the wise; पयोधिदुहितुः|of the ocean's daughter (Lakṣmī)|payodhi · duhitṛ; सहजां|as the sister; विदुस्त्वाम्|know you|viduḥ · tvām"],
+  "O mother, you rose from Viṣṇucitta and pour out through your words the nectar that sustains the world; you cool all burning, like another form of the moon. So the wise know you as the sister of Lakṣmī, the ocean's daughter.",
+  "தாயே, விஷ்ணுசித்தரிடமிருந்து தோன்றி, உலகம் வாழ உதவும் அமுதத்தைச் சொற்களால் கறந்து தருபவளும், தாபத்தைப் போக்கும் சந்திரனின் இன்னொரு வடிவம் போன்றவளுமான உன்னை, சான்றோர் பாற்கடல் மகளான லக்ஷ்மியின் சகோதரியாக அறிகின்றனர்."),
+ v(10, "Your father's hundreds of hymns never won such grace — but the garland scented by your hair won him the highest place.",
+  "Periyāḻvār's own hymns pleased the Lord a little; but when he offered the garland Godā had worn, he received <b>mahattara-pada</b> — the highest grace.",
+  ["तातस्तु|but your father|tātaḥ · tu; ते|your; मधुभिदः|of the slayer of Madhu|madhu · bhid; स्तुतिलेशवश्यात्|won over by a little praise|stuti · leśa · vaśya",
+   "कर्णामृतैः|nectar to the ears|karṇa · amṛta; स्तुतिशतैरनवाप्तपूर्वम्|not gained before by hundreds of hymns|stuti · śataiḥ · anavāpta · pūrvam",
+   "त्वन्मौलिगन्धसुभगामुपहृत्य|offering, lovely with your hair's fragrance|tvad · mauli · gandha · subhaga · upahṛtya; मालां|the garland",
+   "लेभे|gained; महत्तरपदानुगुणं|fit for the highest place|mahattara · pada · anuguṇa; प्रसादम्|grace"],
+  "Your father had not gained before, with hundreds of hymns that were nectar to the ears, the grace of the slayer of Madhu — who is won even by a little praise. But by offering the garland made lovely by the fragrance of your hair, he gained grace fit for the highest place.",
+  "சிறிய துதிக்கும் வசப்படும் மதுசூதனனிடம், காதுக்கு அமுதமான நூற்றுக்கணக்கான துதிகளால் முன்பு பெறாத அருளை, உன் கூந்தல் மணத்தால் அழகுற்ற மாலையைச் சமர்ப்பித்ததால் உன் தந்தை மிக உயர்ந்த நிலைக்கு ஏற்ற அருளாகப் பெற்றார்."),
+ v(11, "By your birth the South became the highest direction — the sleeping Raṅganātha keeps his eyes on it.",
+  "A pun: <b>dakṣiṇā</b> (south) becomes <b>sarvottarā</b> (highest; also “north of all”). Raṅganātha lies facing south — towards Śrīvilliputtūr.",
+  ["दिग्दक्षिणाऽपि|even the southern direction|dik · dakṣiṇā · api; परिपक्त्रिमपुण्यलभ्यात्|gained through ripened merit|paripaktrima · puṇya · labhya",
+   "सर्वोत्तरा|highest of all (north of all)|sarva · uttarā; भवति|becomes; देवि|O goddess; तवावतारात्|from your birth|tava · avatāra",
+   "यत्रैव|where indeed; रङ्गपतिना|by the Lord of Raṅgam; बहुमानपूर्वं|with great respect|bahumāna · pūrvam",
+   "निद्रालुनाऽपि|even though sleeping|nidrālu · api; नियतं|always; निहिताः|are fixed; कटाक्षाः|his glances"],
+  "Because of your birth, gained through ripened merit, O goddess, even the southern direction becomes the highest of all; for there the Lord of Raṅgam, though asleep, always fixes his glances with great respect.",
+  "தேவியே, பழுத்த புண்ணியத்தால் கிடைத்த உன் அவதாரத்தால், தென் திசையும் எல்லாவற்றிலும் உயர்ந்ததாகிறது; ஏனெனில் உறங்கும் ரங்கநாதனும் அங்கேயே மிகுந்த மதிப்புடன் எப்போதும் தன் கடைக்கண் பார்வையை வைத்துள்ளான்."),
+ v(12, "The Godāvarī purifies the world because it shares your name — even the Gaṅgā comes to it to become holy.",
+  "<b>godāvarī</b> carries her name, Godā. At festival times (<b>samayeṣu</b>, like Puṣkaram) the Gaṅgā (<b>bhāgīrathī</b>) and other rivers come to bathe in it.",
+  ["प्रायेण|probably; देवि|O goddess; भवतीव्यपदेशयोगात्|because it bears your name|bhavatī · vyapadeśa · yoga",
+   "गोदावरी|the Godāvarī; जगदिदं|this world|jagat · idam; पयसा|with its water; पुनीते|purifies",
+   "यस्यां|in which; समेत्य|coming together; समयेषु|at sacred times; चिरं|long; निवासात्|by staying",
+   "भागीरथीप्रभृतयोऽपि|even the Gaṅgā and others|bhāgīrathī · prabhṛtayaḥ · api; भवन्ति|become; पुण्याः|holy"],
+  "O goddess, it is probably because it bears your name that the Godāvarī purifies this world with its water — the river in which even the Gaṅgā and other rivers become holy by gathering and staying long at sacred times.",
+  "தேவியே, உன் பெயரைத் தாங்கியிருப்பதால்தான் கோதாவரி தன் நீரால் இவ்வுலகைத் தூய்மைப்படுத்துகிறது போலும்; புனித காலங்களில் அதில் கூடி நெடுநாள் தங்குவதால் கங்கை முதலிய நதிகளும் புனிதமாகின்றன."),
+ v(13, "Your friends tease you: how did a snake-sleeper who rides a bird, an old man, become your chosen groom?",
+  "Playful teasing (<b>parihāsa</b>): <b>nāgeśaya</b> — he sleeps on a snake · <b>pakṣi-ratha</b> — rides a bird · <b>purāṇa puruṣa</b> — the ancient (old!) Person.",
+  ["नागेशयः|one who sleeps on a snake|nāga · śaya; सुतनु|O lovely one; पक्षिरथः|whose chariot is a bird|pakṣi · ratha; कथं|how; ते|your",
+   "जातः|became; स्वयंवरपतिः|chosen husband|svayaṃvara · pati; पुरुषः|person; पुराणः|ancient",
+   "एवंविधाः|such; समुचितं|fitting; प्रणयं|love; भवत्याः|your",
+   "सन्दर्शयन्ति|show; परिहासगिरः|teasing words|parihāsa · gir; सखीनाम्|of your friends"],
+  "“O lovely one, how did one who sleeps on a snake and rides a bird — an ancient person — become your chosen husband?” Such teasing words of your friends show how fitting your love is.",
+  "“அழகியே, பாம்பின் மேல் படுப்பவனும், பறவையை வாகனமாகக் கொண்டவனுமான அந்தப் புராண புருஷன் எப்படி நீ தேர்ந்தெடுத்த கணவன் ஆனான்?” என்ற உன் தோழிகளின் கேலிச் சொற்கள், உன் காதல் எவ்வளவு பொருத்தமானது என்பதைக் காட்டுகின்றன."),
+ v(14, "Bees leave his Vaijayantī to crowd onto your garland on his head, and look like a peacock-feather umbrella.",
+  "The garland section begins. Bees jostle (<b>mithaḥ pratighāta</b>) on his crown and form a <b>barha-ātapatra</b> — a parasol of peacock feathers.",
+  ["त्वद्भुक्तमाल्यसुरभीकृतचारुमौलेः|whose lovely head is scented by the garland you wore|tvad · bhukta · mālya · surabhī-kṛta · cāru · mauli",
+   "हित्वा|leaving; भुजान्तरगतामपि|even the one on his chest|bhuja · antara · gatā · api; वैजयन्तीम्|the Vaijayantī garland",
+   "पत्युस्तवेश्वरि|of your husband, O queen|patyuḥ · tava · īśvari; मिथः|with each other; प्रतिघातलोलाः|eagerly jostling|pratighāta · lola",
+   "बर्हातपत्ररुचिमारचयन्ति|create the beauty of a peacock-feather parasol|barha · ātapatra · ruci · ā-racayanti; भृङ्गाः|the bees"],
+  "O queen, leaving even the Vaijayantī on his chest, the bees crowd onto your husband's lovely head, scented by the garland you wore; jostling each other, they look like a parasol of peacock feathers.",
+  "ஈஸ்வரியே, அவன் மார்பிலுள்ள வைஜயந்தி மாலையையும் விட்டு, நீ சூடிய மாலையால் மணம் பெற்ற உன் கணவனின் அழகிய தலையில் வண்டுகள் ஒன்றையொன்று முட்டி மொய்த்து, மயில் தோகைக் குடை போல் தோன்றுகின்றன."),
+ v(15, "Fragrant, beloved, colourful, graceful, fine-stranded — yet the Vaijayantī loses to your hair-garland on his crown.",
+  "Every quality is a pun on a garland and a woman: <b>āmodavatī</b> (fragrant; joyful) · <b>hṛdayaṅgamā</b> (on his chest; dear) · <b>rāgānvitā</b> (coloured; loving) · <b>lalitā</b> (graceful) · <b>guṇottarā</b> (well-strung; virtuous).",
+  ["आमोदवत्यपि|though fragrant|āmodavatī · api; सदा|always; हृदयङ्गमाऽपि|though on (his) heart|hṛdayaṅgamā · api",
+   "रागान्विताऽपि|though full of colour|rāga · anvitā · api; ललिताऽपि|though graceful|lalitā · api; गुणोत्तराऽपि|though finely strung|guṇa · uttarā · api",
+   "मौलिस्रजा|by the hair-garland|mauli · sraj; तव|your; मुकुन्दकिरीटभाजा|now on Mukunda's crown|mukunda · kirīṭa · bhāj",
+   "गोदे|O Godā; भवत्यधरिता|is put below|bhavati · adharitā; खलु|indeed; वैजयन्ती|the Vaijayantī"],
+  "Though always fragrant, though dear to his heart, though colourful, graceful and finely strung, the Vaijayantī, O Godā, is indeed put below by your hair-garland that rests on Mukunda's crown.",
+  "எப்போதும் மணமுள்ளதாகவும், இதயத்திற்கு இனியதாகவும், நிறம், அழகு, நல்ல நூல் கோர்வை கொண்டதாகவும் இருந்தாலும், கோதையே, முகுந்தனின் கிரீடத்தில் இருக்கும் உன் கூந்தல் மாலையால் வைஜயந்தி கீழே தள்ளப்படுகிறது."),
+ v(16, "When the Lord took your garland on his head, the humming bees played a wedding band for you.",
+  "<b>svāyaṃvaram maṅgala-tūrya-ghoṣam</b> — the bees' humming becomes the auspicious music of her wedding.",
+  ["त्वन्मौलिदामनि|when your hair-garland|tvad · mauli · dāman; विभोः|by the Lord; शिरसा|on his head; गृहीते|was taken",
+   "स्वच्छन्दकल्पितसपीतिरसप्रमोदाः|happily drinking honey together as they pleased|svacchanda · kalpita · sapīti · rasa · pramoda",
+   "मञ्जुस्वना|sweet-voiced; मधुलिहो|the bees|madhu-lih = honey-lickers; विदधुः|made; स्वयं|by themselves; ते|for you",
+   "स्वायंवरं|for your wedding|svāyaṃvara; कमपि|a wonderful; मङ्गलतूर्यघोषम्|sound of auspicious music|maṅgala · tūrya · ghoṣa"],
+  "When the Lord took your hair-garland on his head, the sweet-voiced bees, drinking its honey together as they pleased, made on their own a wonderful sound of auspicious music for your wedding.",
+  "உன் கூந்தல் மாலையை இறைவன் தன் தலையில் ஏற்றபோது, விரும்பியபடி சேர்ந்து தேனருந்தி மகிழ்ந்த இனிய குரல் வண்டுகள், உன் திருமணத்திற்கான அற்புதமான மங்கல வாத்திய ஒலியைத் தாமாகவே எழுப்பின."),
+ v(17, "Though scented by the lotus at his navel, Lakṣmī's sandal on his chest and the Vedas at his feet, he bows to wear your garland.",
+  "Three fragrances he already has — <b>kamala</b> at the navel, <b>kamalā-stana-candana</b> on the chest, <b>nigama</b> (Vedas) at the feet — yet he bows (<b>natena śirasā</b>) for hers.",
+  ["विश्वायमानरजसा|whose pollen becomes the universe|viśvāyamāna · rajas; कमलेन|by the lotus; नाभौ|at the navel",
+   "वक्षःस्थले|on the chest; च|and; कमलास्तनचन्दनेन|by the sandal from Lakṣmī's breast|kamalā · stana · candana",
+   "आमोदितोऽपि|though made fragrant|āmoditaḥ · api; निगमैर्विभुरङ्घ्रियुग्मे|the Lord, by the Vedas at his feet|nigamaiḥ · vibhuḥ · aṅghri-yugme",
+   "धत्ते|wears; नतेन|bowed; शिरसा|with head; तव|your; मौलिमालाम्|hair-garland"],
+  "Though made fragrant by the lotus at his navel, whose pollen becomes the universe, by the sandal from Lakṣmī's breast on his chest, and by the Vedas at his two feet, the Lord wears your hair-garland with a bowed head.",
+  "பிரபஞ்சமாக மாறும் மகரந்தம் கொண்ட நாபித் தாமரையாலும், மார்பில் லக்ஷ்மியின் ஸ்தன சந்தனத்தாலும், திருவடிகளில் வேதங்களாலும் மணம் பெற்றிருந்தும், இறைவன் தலை வணங்கி உன் கூந்தல் மாலையைச் சூடுகிறான்."),
+ v(18, "Wearing your garment as a crown and your garland on his head, Raṅganātha seems crowned with good fortune.",
+  "Raṅganātha's <b>abhiṣeka</b> (coronation): he wears her <b>uttarīya</b> (upper cloth) as a crown-band and the garland her hair has scented.",
+  ["चूडापदेन|as a head-band|cūḍā · apadeśa; परिगृह्य|taking; तवोत्तरीयं|your upper garment|tava · uttarīya",
+   "मालामपि|and the garland|mālām · api; त्वदलकैरधिवास्य|scented by your locks|tvad · alakaiḥ · adhivāsya; दत्ताम्|given",
+   "प्रायेण|surely; रङ्गपतिरेष|this Lord of Raṅgam|raṅga-patiḥ · eṣaḥ; बिभर्ति|bears; गोदे|O Godā",
+   "सौभाग्यसम्पदभिषेकमहाधिकारम्|the great right of coronation in the wealth of good fortune|saubhāgya · sampad · abhiṣeka · mahā · adhikāra"],
+  "Taking your upper garment as a head-band, and the garland given after being scented by your locks, this Lord of Raṅgam, O Godā, surely holds the great right of being crowned with the wealth of good fortune.",
+  "கோதையே, உன் மேலாடையைத் தலைப்பாகையாகவும், உன் கூந்தலால் மணமூட்டித் தந்த மாலையையும் ஏற்ற இந்த ரங்கநாதன், சௌபாக்கியச் செல்வத்தின் பட்டாபிஷேக உரிமையைப் பெற்றவனாகத் திகழ்கிறான்."),
+ v(19, "The Vedas call him “the source of all fragrance” — yet he gets a new fragrance from garlands scented by your curls.",
+  "<b>sarva-gandhaḥ</b> — “all fragrance” — is a Upaniṣad name of the Lord. The <b>akṛtrima giraḥ</b> (Vedas, not man-made) carry it on their heads (the Upaniṣads).",
+  ["तुङ्गैरकृत्रिमगिरः|the uncreated words (Vedas), with their lofty|tuṅgaiḥ · akṛtrima · giraḥ; स्वयमुत्तमाङ्गैः|heads themselves|svayam · uttama-aṅgaiḥ",
+   "यं|whom; सर्वगन्ध|“all fragrance”|sarva · gandha; इति|thus; सादरमुद्वहन्ति|carry with respect|sa-ādaram · udvahanti",
+   "आमोदमन्यमधिगच्छति|gains another fragrance|āmodam · anyam · adhigacchati; मालिकाभिः|from garlands",
+   "सोऽपि|even he|saḥ · api; त्वदीयकुटिलालकवासिताभिः|scented by your curly locks|tvadīya · kuṭila · alaka · vāsita"],
+  "Even he, whom the uncreated Vedas respectfully carry on their lofty heads as “all fragrance”, gains a new fragrance from garlands scented by your curly locks.",
+  "மனிதரால் இயற்றப்படாத வேதங்கள் தம் உயர்ந்த சிரங்களில் (உபநிஷத்துகளில்) “ஸர்வகந்தன்” என்று மரியாதையுடன் தாங்கும் அவனும், உன் சுருண்ட கூந்தலால் மணம் பெற்ற மாலைகளால் புதிய மணத்தைப் பெறுகிறான்."),
+ v(20, "Blessed one, when the Father of the world wears your garland, your loving sidelong glances look like a blue-lily garland on him.",
+  "Her loving glances (<b>ākekarāṇi</b>) fall on him like an <b>indīvara-sraj</b>, a garland of blue lilies. The word <b>tvadīyāny</b> is split across lines 3 and 4.",
+  ["धन्ये|O blessed one; समस्तजगतां|of all the worlds|samasta · jagat; पितुरुत्तमाङ्गे|on the head of the Father|pituḥ · uttama-aṅge",
+   "त्वन्मौलिमाल्यभरसम्भरणेन|by bearing the load of your hair-garland|tvad · mauli · mālya · bhara · sambharaṇa; भूयः|again",
+   "इन्दीवरस्रजमिवादधति|place as if a garland of blue lilies|indīvara · srajam · iva · ādadhati; त्वदीया|your (word continues)|tvadīyāni",
+   "न्याकेकराणि|sidelong glances (…āni ākekarāṇi)|ākekara = sidelong; बहुमानविलोकितानि|loving looks|bahumāna · vilokita"],
+  "O blessed one, when the Father of all worlds again bears your hair-garland on his head, your loving sidelong glances seem to place on him a garland of blue lilies.",
+  "பாக்கியசாலியே, எல்லா உலகங்களின் தந்தையின் தலையில் உன் கூந்தல் மாலையைச் சூடும்போது, உன் அன்புமிக்க கடைக்கண் பார்வைகள் நீலோற்பல மாலையைச் சூட்டுவது போல் இருக்கின்றன."),
+ v(21, "Poets in all three worlds argue: which garland won — his, which you wore, or yours, which he wore?",
+  "The <b>mālya-parivṛtti</b> — exchange of garlands — starts a debate (<b>vivāda</b>) about <b>nyūna</b> (less), <b>adhika</b> (more) or <b>samatā</b> (equal).",
+  ["रङ्गेश्वरस्य|of the Lord of Raṅgam; तव|of you; च|and; प्रणयानुबन्धात्|from the bond of love|praṇaya · anubandha",
+   "अन्योन्यमाल्यपरिवृत्तिमभिष्टुवन्तः|praising the exchange of garlands between you|anyonya · mālya · parivṛtti · abhiṣṭuvantaḥ",
+   "वाचालयन्ति|make noisy; वसुधे|O Earth; रसिकास्त्रिलोकीं|the connoisseurs, the three worlds|rasikāḥ · trilokī",
+   "न्यूनाधिकत्वसमताविषयैर्विवादैः|with arguments about less, more or equal|nyūna · adhikatva · samatā · viṣaya · vivāda"],
+  "O Earth, connoisseurs praising the exchange of garlands between the Lord of Raṅgam and you — born of your bond of love — fill the three worlds with debate about which was less, which more, or whether they were equal.",
+  "பூமித்தாயே, ரங்கேஸ்வரனுக்கும் உனக்கும் இடையே காதல் பிணைப்பால் நடந்த மாலை மாற்றத்தைப் புகழும் ரசிகர்கள், எது குறைவு, எது அதிகம், சமமா என்ற விவாதங்களால் மூவுலகையும் ஒலிக்கச் செய்கின்றனர்."),
+ v(22, "Between your dūrvā-green glow and Lakṣmī's golden glow, the Lord's dark body shines like a peacock's neck.",
+  "Three colours: Godā is <b>dūrvā</b>-grass green, Lakṣmī (<b>indirā</b>) is <b>gorocanā</b> gold — and between them the Lord looks like a <b>śikhāvala-kaṇṭha</b>, a peacock's neck.",
+  ["दूर्वादलप्रतिमया|like a blade of dūrvā grass|dūrvā · dala · pratima; तव|your; देहकान्त्या|by the glow of the body|deha · kānti",
+   "गोरोचनारुचिरया|bright as gorocanā (gold)|gorocanā · rucira; च|and; रुचेन्दिरायाः|by the glow of Lakṣmī|rucā · indirā",
+   "आसीदनुज्झितशिखावलकण्ठशोभं|took on the unfading beauty of a peacock's neck|āsīt · anujjhita · śikhāvala · kaṇṭha · śobhā",
+   "माङ्गल्यदं|giving blessings|māṅgalya · da; प्रणमतां|to those who bow; मधुवैरिगात्रम्|the body of Madhu's foe|madhu · vairi · gātra"],
+  "With the glow of your body, green like a blade of dūrvā grass, and the glow of Lakṣmī, bright as gorocanā gold, the body of Madhu's foe took on the lasting beauty of a peacock's neck — bringing blessings to all who bow.",
+  "அறுகம்புல் போன்ற பச்சை நிற உன் உடல் ஒளியாலும், கோரோசனை போன்ற பொன்னிற லக்ஷ்மியின் ஒளியாலும், மதுவின் பகைவனின் திருமேனி மயில் கழுத்தின் நீங்காத அழகைப் பெற்றது; வணங்குவோருக்கு அது மங்களம் தருகிறது."),
+ v(23, "The kings Manu and others ruled long because they worshipped the Lord, with you and Lakṣmī, with Vedic flowers.",
+  "The kings worshipped with <b>nigama-prasūna</b> — the Vedas as flowers — and so <b>niraviśan</b>, enjoyed, their own kingdoms for long. Godā here is Bhū-devī, the Earth they ruled.",
+  ["अर्च्यं|the one to be worshipped; समर्च्य|having worshipped; नियमैर्निगमप्रसूनैः|with vows and Vedic flowers|niyamaiḥ · nigama · prasūna",
+   "नाथं|the Lord; त्वया|with you; कमलया|with Lakṣmī; च|and; समेयिवांसम्|united|sameyivas",
+   "मातश्चिरं|O mother, for long|mātaḥ · ciram; निरविशन्निजमाधिराज्यं|enjoyed their own sovereignty|niraviśan · nijam · ādhirājya",
+   "मान्या|honoured; मनुप्रभृतयोऽपि|Manu and the others too|manu · prabhṛtayaḥ · api; महीक्षितस्ते|those kings, (your)|mahīkṣitaḥ · te"],
+  "O mother, having worshipped with vows and Vedic flowers the adorable Lord, united with you and with Lakṣmī, the honoured kings Manu and others enjoyed their own sovereignty for long.",
+  "தாயே, உன்னோடும் லக்ஷ்மியோடும் கூடியுள்ள வணங்கத் தக்க நாதனை, விரதங்களோடும் வேத மலர்களோடும் வழிபட்டதால், மதிப்புக்குரிய மனு முதலிய அரசர்களும் நெடுங்காலம் தங்கள் அரசாட்சியை அனுபவித்தனர்."),
+ v(24, "When Lakṣmī pleads for a fresh sinner, if you weren't at the Lord's other side, he might just turn his face away.",
+  "Lakṣmī pleads on one side; Godā (Bhū-devī) sits at his <b>other side</b> (pārśve paratra) — so he cannot turn away.",
+  ["आर्द्रापराधिनि|for one whose offences are fresh|ārdra · aparādhin; जनेऽप्यभिरक्षणार्थं|for the protection, even of such a person|jane · api · abhirakṣaṇa · artham",
+   "रङ्गेश्वरस्य|to the Lord of Raṅgam; रमया|by Ramā (Lakṣmī); विनिवेद्यमाने|when it is being pleaded",
+   "पार्श्वे|at the side; परत्र|the other; भवती|you; यदि|if; तत्र|there; नासीत्|were not|na · āsīt",
+   "प्रायेण|perhaps; देवि|O goddess; वदनं|the face; परिवर्तितं|turned away; स्यात्|would be"],
+  "When Lakṣmī pleads with the Lord of Raṅgam to protect even a person whose offences are still fresh, if you were not there at his other side, O goddess, perhaps he would have turned his face away.",
+  "புதிதாகத் தவறு செய்தவனையும் காக்குமாறு லக்ஷ்மி ரங்கேஸ்வரனிடம் வேண்டும்போது, தேவியே, அவன் மறுபக்கத்தில் நீ இல்லாவிட்டால், அவன் முகத்தைத் திருப்பிக்கொண்டிருப்பான் போலும்."),
+ v(25, "Your qualities remove our faults, and one flick of your eyebrow cures your husband's fault of being too independent.",
+  "The Lord gives fruits by our <b>karma</b> and is <b>svatantra</b> — free to punish. Her <b>bhrū-kṣepa</b>, the play of her eyebrow, is the remedy for that “bad habit” of independence.",
+  ["गोदे|O Godā; गुणैरपनयन्|removing, by your qualities|guṇaiḥ · apanayan; प्रणतापराधान्|the offences of those who bow|praṇata · aparādha",
+   "भ्रूक्षेप|the flick of the eyebrow|bhrū · kṣepa; एव|alone; तव|your; भोगरसानुकूलः|suited to the joy of love|bhoga · rasa · anukūla",
+   "कर्मानुबन्धिफलदानरतस्य|who delights in giving fruits according to karma|karma · anubandhi · phala · dāna · rata; भर्तुः|of your husband",
+   "स्वातन्त्र्यदुर्व्यसनमर्मभिदा|which breaks the core of his bad habit of independence|svātantrya · durvyasana · marma · bhid; निदानम्|is the cause"],
+  "O Godā, removing by your qualities the offences of those who bow to you, the mere flick of your eyebrow, suited to the joy of love, is what breaks the core of your husband's bad habit of independence — he who delights in giving fruits by karma.",
+  "கோதையே, உன் குணங்களால் வணங்குவோரின் குற்றங்களை நீக்கும் உன் புருவ அசைவு ஒன்றே, கர்மத்திற்கு ஏற்ப பலன் தருவதில் விருப்பமுள்ள உன் கணவனின் சுதந்திரம் எனும் தீய பழக்கத்தின் மையத்தை உடைக்கும் காரணம்."),
+ v(26, "You are a river of nectar from the dark rain-cloud of Raṅgam; the good bathe in you and their burning ends.",
+  "The Lord is a dark cloud (<b>kṛṣṇa-ambuda</b>); Lakṣmī is its lightning (<b>taḍit</b>); Godā is the river of nectar its rain (<b>kṛpā</b>) creates, which destroys the poison of misfortune.",
+  ["रङ्गे|at Raṅgam; तडिद्गुणवतो|having lightning|taḍit · guṇavat; रमयैव|in Ramā (Lakṣmī) herself|ramayā · eva; गोदे|O Godā",
+   "कृष्णाम्बुदस्य|of the dark rain-cloud (Kṛṣṇa)|kṛṣṇa · ambuda; घटितां|formed; कृपया|by the mercy; सुवृष्ट्या|the good rain|su · vṛṣṭi",
+   "दौर्गत्यदुर्विषविनाशसुधानदीं|the river of nectar that destroys the poison of misfortune|daurgatya · durviṣa · vināśa · sudhā · nadī; त्वां|you",
+   "सन्तः|the good; प्रपद्य|taking refuge (in you); शमयन्त्यचिरेण|soon calm|śamayanti · acireṇa; तापान्|their burning"],
+  "O Godā, you are the river of nectar that destroys the poison of misfortune, formed by the good rain of mercy from the dark cloud at Raṅgam whose lightning is Lakṣmī. The good take refuge in you and soon calm all their burning.",
+  "கோதையே, ரங்கத்தில் லக்ஷ்மியை மின்னலாகக் கொண்ட கருமேகமான கண்ணனின் கருணை மழையால் உருவான, துர்க்கதி எனும் கொடிய விஷத்தை அழிக்கும் அமுத நதி நீ. சான்றோர் உன்னைச் சரணடைந்து விரைவில் தங்கள் தாபங்களைத் தணிக்கின்றனர்."),
+ v(27, "If you protect even me, an offender, that is just like you — a loving mother still feeds the child that bit her.",
+  "The most quoted verse: <b>jananī kumāraṃ stanyena vardhayati daṣṭa-payodharā api</b> — a mother feeds her child even after it bites her.",
+  ["जातापराधमपि|even though I have done wrong|jāta · aparādha · api; मामनुकम्प्य|pitying me|mām · anukampya; गोदे|O Godā",
+   "गोप्त्री|the protector; यदि|if; त्वमसि|you are|tvam · asi; युक्तमिदं|this is fitting|yuktam · idam; भवत्याः|for you",
+   "वात्सल्यनिर्भरतया|out of overflowing love|vātsalya · nirbhara; जननी|a mother; कुमारं|her child",
+   "स्तन्येन|with breast-milk; वर्धयति|nourishes; दष्टपयोधराऽपि|even when her breast has been bitten|daṣṭa · payodharā · api"],
+  "O Godā, if you pity me and protect me, though I have done wrong, that is fitting for you. Out of overflowing love, a mother nourishes her child with her milk even when it has bitten her breast.",
+  "கோதையே, தவறு செய்த என் மீதும் இரங்கி நீ என்னைக் காப்பவளானால், அது உனக்குப் பொருத்தமானதே. கடிபட்ட மார்பகம் உடையவளாயினும், அளவற்ற வாத்ஸல்யத்தால் தாய் தன் குழந்தையைப் பாலூட்டி வளர்க்கிறாள்."),
+ v(28, "Sapphire-blue, a lily in her hand, an ocean of love, who drew her Lord with garlands from her hair — may Godā shine in our hearts.",
+  "The metre changes to <b>mālinī</b> for the closing picture of Godā (her dhyāna). <b>śatamakha-maṇi</b> — Indra's gem, the sapphire — is her colour; <b>kalhāra</b> — a lily — is in her hand.",
+  ["शतमखमणिनीला|blue as a sapphire|śatamakha-maṇi = Indra's gem · nīla; चारुकल्हारहस्ता|with a lovely lily in her hand|cāru · kalhāra · hasta",
+   "स्तनभरनमिताङ्गी|her body bent by the weight of her breasts|stana · bhara · namita · aṅgī; सान्द्रवात्सल्यसिन्धुः|an ocean of deep love|sāndra · vātsalya · sindhu",
+   "अलकविनिहिताभिः|placed in her hair|alaka · vinihita; स्रग्भिराकृष्टनाथा|who drew her Lord with garlands|sragbhiḥ · ākṛṣṭa · nāthā",
+   "विलसतु|may she shine; हृदि|in the heart; गोदा|Godā; विष्णुचित्तात्मजा|daughter of Viṣṇucitta|viṣṇucitta · ātmajā; नः|our"],
+  "May Godā, daughter of Viṣṇucitta, shine in our hearts — blue as a sapphire, with a lovely lily in her hand, her body bent by the weight of her breasts, an ocean of deep love, who drew her Lord to her with garlands placed in her hair.",
+  "நீலமணி போன்ற நிறமும், கையில் அழகிய செங்கழுநீர் மலரும், ஸ்தன பாரத்தால் வளைந்த உடலும் உடைய, அடர்ந்த வாத்ஸல்யக் கடலான, கூந்தலில் சூடிய மாலைகளால் தன் நாதனைக் கவர்ந்த விஷ்ணுசித்தரின் மகளான கோதை எங்கள் இதயத்தில் விளங்கட்டும்.",
+  Object.assign({part:"Dhyānam and phala"}, ML)),
+ v(29, "Whoever recites this Godā Stuti by Veṅkaṭeśa will be honoured by Raṅganātha and reach eternal service at his feet.",
+  "Deśika signs his name: <b>veṅkaṭeśāt</b>. The fruit is <b>caraṇa-kamala-sevā śāśvatī</b> — service at the Lord's lotus feet, forever.",
+  ["इति|thus; विकसितभक्तेरुत्थितां|arising from one whose devotion has blossomed|vikasita · bhakteḥ · utthitā; वेङ्कटेशात्|from Veṅkaṭeśa",
+   "बहुगुणरमणीयां|lovely with many qualities|bahu · guṇa · ramaṇīya; वक्ति|recites; गोदास्तुतिं|the Godā Stuti; यः|whoever",
+   "स|he; भवति|becomes; बहुमान्यः|much honoured; श्रीमतो|of the glorious; रङ्गभर्तुः|Lord of Raṅgam",
+   "चरणकमलसेवां|service at the lotus feet|caraṇa · kamala · sevā; शाश्वतीमभ्युपैष्यन्|will attain, eternal|śāśvatīm · abhyupaiṣyan"],
+  "Whoever recites this Godā Stuti, lovely with many qualities, which arose from Veṅkaṭeśa whose devotion had blossomed, becomes much honoured by the glorious Lord of Raṅgam and will attain eternal service at his lotus feet.",
+  "பக்தி மலர்ந்த வேங்கடேசரிடமிருந்து தோன்றிய, பல குணங்களால் அழகிய இந்தக் கோதா ஸ்துதியைச் சொல்பவர், ஸ்ரீ ரங்கநாதனால் மிகவும் மதிக்கப்படுவார்; அவன் திருவடித் தாமரைகளில் நித்திய சேவையை அடைவார்.",
+  Object.assign({kind:"phala", short:"Phala 29", label:"Phala 29", part:"Dhyānam and phala"}, ML)),
+ Object.assign({id:"c1", n:"ॐ", label:"Maṅgalam", short:"Maṅgalam", kind:"phala", part:"Closing",
+  hook:"Salutations to Veṅkaṭeśa, lion among poets, rich in good qualities, teacher of Vedānta.",
+  tip:"Said at the end of every Deśika stotra. It repeats his titles from the taniyan: <b>kavi-tārkika-siṃha</b> and <b>vedānta-guru</b>.",
+  lines:[W("कवितार्किकसिंहाय|to the lion among poets and logicians|kavi · tārkika · siṃha; कल्याणगुणशालिने|to him rich in auspicious qualities|kalyāṇa · guṇa · śālin"),
+         W("श्रीमते|to the glorious; वेङ्कटेशाय|to Veṅkaṭeśa; वेदान्तगुरवे|to the teacher of Vedānta|vedānta · guru; नमः|salutations")],
+  en:"Salutations to the glorious Veṅkaṭeśa, the teacher of Vedānta, lion among poets and logicians, rich in auspicious qualities.",
+  ta:"கவிதார்க்கிக சிம்மமும், மங்கள குணங்கள் நிறைந்தவரும், வேதாந்த குருவுமான ஸ்ரீமான் வேங்கடேசருக்கு நமஸ்காரம்."}, ANU)
+];
+const ICONS = [
+  {t:"Wish-creeper", w:"श्रीविष्णुचित्तकुलनन्दनकल्पवल्लीं", v:"v1", d:"Godā on the sandal tree", svg:'<path d="M17 31V5M17 12c-5-1-8-4-8-8 5 0 8 3 8 8zM17 20c5-1 8-4 8-8-5 0-8 3-8 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {t:"Anklets", w:"त्वदीयमणिनूपुरशिञ्जितानाम्", v:"v3", d:"the sound of her words", svg:'<ellipse cx="17" cy="20" rx="11" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="26" r="2" fill="currentColor"/><circle cx="17" cy="28" r="2" fill="currentColor"/><circle cx="25" cy="26" r="2" fill="currentColor"/>'},
+  {t:"Vīṇā strings", w:"तन्त्रीनिनादमधुरैश्च", v:"v5", d:"her words bind Mukunda", svg:'<circle cx="25" cy="25" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 5l17 17M8 4l17 17M4 8l17 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'},
+  {t:"Anthill", w:"वल्मीकतः", v:"v7", d:"where Vālmīki was born", svg:'<path d="M4 29c2-8 6-10 8-16 1-4 3-7 5-7s4 3 5 7c2 6 6 8 8 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="20" r="1.6" fill="currentColor"/>'},
+  {t:"Bees", w:"भृङ्गाः", v:"v14", d:"crowding onto her garland", svg:'<ellipse cx="17" cy="20" rx="5" ry="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 18h10M12 22h10M12 14c-4-6-9-4-8 0 1 3 5 3 8 2M22 14c4-6 9-4 8 0-1 3-5 3-8 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {t:"Garland", w:"मौलिमालाम्", v:"v17", d:"worn by her, then by him", svg:'<path d="M5 6c0 14 6 22 12 22S29 20 29 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="15" r="2.2" fill="currentColor"/><circle cx="11" cy="22" r="2.2" fill="currentColor"/><circle cx="17" cy="26" r="2.2" fill="currentColor"/><circle cx="23" cy="22" r="2.2" fill="currentColor"/><circle cx="27" cy="15" r="2.2" fill="currentColor"/>'},
+  {t:"Peacock neck", w:"आसीदनुज्झितशिखावलकण्ठशोभं", v:"v22", d:"green and gold beside blue", svg:'<path d="M12 30c0-8 2-12 4-17 1-3 0-6 3-8 3-1 5 1 5 3l3 1-3 1c-1 3-3 6-3 10 0 4 2 7 2 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'},
+  {t:"Rain-cloud", w:"कृष्णाम्बुदस्य", v:"v26", d:"Lakṣmī its lightning, Godā its river", svg:'<path d="M9 19a5 5 0 010-10 7 7 0 0113-1 5 5 0 013 11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M17 20l-3 6h4l-2 5M9 23v3M25 23v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {t:"Mother and child", w:"जननी", v:"v27", d:"she feeds even the child that bit her", svg:'<circle cx="14" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 30c0-8 3-14 8-14s8 6 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="20" r="3" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  {t:"Lily in hand", w:"चारुकल्हारहस्ता", v:"v28", d:"her dhyāna picture", svg:'<path d="M17 30V16M17 16c-4 0-7-3-7-7 3 0 5 1 7 4 2-3 4-4 7-4 0 4-3 7-7 7zM17 13c-2-3-2-6 0-9 2 3 2 6 0 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'}
+];
+const RIVERS = [["Śoṇā","śoṇā = red — her lips"],["Tuṅgabhadrā","high and lovely — her breasts"],["Sarasvatī","full of flow — her words"],["Virajā","pure — her nature"],["Godā","her own name, the Godāvarī"],["Narmadā","narma-dā, giver of delight"]];
+return {
+  key:"gds", titleDv:"श्रीगोदास्तुतिः", verses:VERSES, icons:ICONS,
+  meter:{name:"Vasantatilakā", kind:"vasantatilaka", hook:VT.meterNote,
+    intro:"Verses 1–27 are in <b>vasantatilakā</b> — 14 syllables a quarter, long–long–short–long, short–short–short–long, short–short–long, short–long–long. Verses 28–29 switch to <b>mālinī</b> (15 syllables: six short, then mostly long). The taniyan and maṅgalam are anuṣṭubh. Every line is checked against its pattern.",
+    quiz:{q:"In verse 27, what example does Deśika give for Godā protecting even a wrongdoer?", opts:["A mother who feeds her child even after it bites her","A cloud that rains on every field","A river that cleans whoever bathes in it","A king who forgives his enemies"],
+      why:"<b>jananī kumāraṃ stanyena vardhayati daṣṭa-payodharā api</b> — a mother still feeds the child that bit her."}},
+  overview({R, esc}){
+    document.getElementById("rivers").innerHTML = RIVERS.map(([n, d]) => `<div class="rv"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("");
+    document.getElementById("mother").innerHTML = VERSES[27].L.slice(2).map(l => l.words.map(w => R(w[0])).join(" ")).join("<br>");
+  }
+};
+})();
+</script>
+<script src="sloka.js"></script>
+</body>
+</html>
