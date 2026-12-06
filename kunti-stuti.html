@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kunti Stuti</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="sloka.css">
+<script src="auth.js"></script>
+<style>
+.big-verse{font-family:var(--f-verse);font-size:1.15rem;line-height:1.7;margin-top:10px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<template id="overview">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Śrīmad Bhāgavatam 1.8.18–43 · Sanskrit · 26 verses</p>
+          <div class="ttl" id="heroTitle"></div>
+          <h1>Kunti Stuti</h1>
+          <p class="lead" style="margin-top:8px">Queen Kuntī's prayer. After the Kurukṣetra war, Kṛṣṇa had just saved the unborn Parīkṣit from Aśvatthāmā's weapon and was about to leave for Dvārakā. Kuntī, mother of the Pāṇḍavas and Kṛṣṇa's own aunt, stopped his chariot and prayed.</p>
+        </div>
+        <div class="card ring" id="ringCard"></div>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><span>Prayed by</span><b>Kuntī</b><span>mother of the Pāṇḍavas, Vasudeva's sister</span></div>
+        <div class="fact"><span>Where</span><b>Bhāgavatam 1.8</b><span>Skandha 1, chapter 8, verses 18–43</span></div>
+        <div class="fact"><span>Told by</span><b>Sūta</b><span>to the sages at Naimiṣa</span></div>
+        <div class="fact"><span>Metres</span><b>Three</b><span>mostly anuṣṭubh; vaṃśastha and vasantatilakā for the big moments</span></div>
+        <div class="fact"><span>Famous for</span><b>Verse 25</b><span>“let troubles come, again and again”</span></div>
+        <div class="fact"><span>Text</span><b>Standard edition</b><span>her Skandha 1 PDF uses a custom font</span></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>The shape of the prayer</h2><span class="muted" style="font-size:.85rem">Tap a block to open it</span></div>
+        <div class="gems" id="gems" style="margin-top:14px"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>The bravest wish</h2>
+          <p class="muted" style="margin:6px 0 4px">Verse 25: Kuntī asks for troubles, because in every trouble she saw Kṛṣṇa.</p>
+          <div class="big-verse" id="vipada"></div>
+        </div>
+        <div class="card">
+          <h2>Four lotus names</h2>
+          <p class="muted" style="margin:6px 0 4px">Verse 22 is the easiest to learn first — the same word, paṅkaja (lotus), four times.</p>
+          <div class="tip">lotus <b>navel</b> · lotus <b>garland</b> · lotus <b>eyes</b> · lotus <b>feet</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Remember the openings</h2>
+        <p class="muted" style="margin:6px 0 14px">The first sound of each verse, in order.</p>
+        <div class="mn" id="openings"></div>
+        <div class="tip" style="margin-top:14px">Verse 21, <b>kṛṣṇāya vāsudevāya</b>, is often chanted on its own as a daily namaskāra.</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>Pictures in the prayer</h2><span class="muted" style="font-size:.85rem">Tap one to see the word in its verse</span></div>
+        <div class="icons" id="icons" style="margin-top:14px"></div>
+      </div>
+</template>
+<script>
+const SLOKA = (() => {
+// "dv|meaning|breakdown; dv|meaning; …" → [[dv, meaning, breakdown], …]. A ";" inside a meaning stays with it.
+const W = s => s.split(";").reduce((a, x) => { if (!x.includes("|")) { a[a.length - 1][1] += ";" + x; return a; } a.push(x.split("|").map(y => y.trim())); return a; }, []).map(([dv, g, b]) => [dv, g, b || g]);
+const M = {
+  anu: {meter:"anushtubh"},
+  vs:  {meter:"vamsastha", pat:"xGLGGLLGLGLx", meterNote:"Vaṃśastha / indravaṃśā: 12 syllables a quarter."},
+  vt:  {meter:"vasantatilaka", pat:"GGLGLLLGLLGLGx", meterNote:"Vasantatilakā: 14 syllables a quarter — long–long–short–long, short–short–short–long…"}
+};
+const P1 = "Kuntī bows", P2 = "You saved us", P3 = "Why you are born", P4 = "Do not leave us";
+const v = (n, m, part, hook, tip, q, en, ta, extra) => Object.assign({id:"v" + n, n:String(n), label:"Verse " + n, part, hook, tip, lines:q.map(W), en, ta}, M[m], extra || {});
+const VERSES = [
+ v(18, "anu", P1, "I bow to you, the first Person, the Lord beyond nature, unseen by all yet present inside and outside every being.",
+  "Kuntī begins as a philosopher: <b>antar-bahir avasthitam</b> — inside and outside.",
+  ["नमस्ये|I bow|namasye; पुरुषं|the Person|puruṣa; त्वाद्यमीश्वरं|you, the first, the Lord|tvā · ādyam · īśvaram; प्रकृतेः|nature|prakṛti; परम्|beyond",
+   "अलक्ष्यं|unseen|alakṣya; सर्वभूतानामन्तर्बहिरवस्थितम्|of all beings, standing within and without|sarva · bhūtānām · antar · bahiḥ · avasthitam"],
+  "I bow to you, the first Person, the Lord beyond material nature — unseen by all beings, yet present within and without them all.",
+  "முதல் புருஷனும், இயற்கைக்கு அப்பாற்பட்ட ஈசனுமான உன்னை வணங்குகிறேன். எல்லா உயிர்களுக்கும் புலப்படாதவன்; ஆயினும் அவற்றின் உள்ளும் புறமும் நிற்பவன்."),
+ v(19, "anu", P1, "Hidden behind the curtain of māyā, you are not seen by foolish eyes — like an actor in costume.",
+  "<b>naṭo nāṭya-dharo yathā</b> — like an actor dressed for the play: the audience does not recognise him.",
+  ["मायाजवनिकाच्छन्नमज्ञाधोक्षजमव्ययम्|covered by the curtain of māyā, beyond the senses, unchanging|māyā · javanikā · channam · ajña · adhokṣajam · avyayam",
+   "न|not; लक्ष्यसे|you are seen|lakṣyase; मूढदृशा|by deluded eyes|mūḍha · dṛś; नटो|an actor|naṭa; नाट्यधरो|in costume|nāṭya · dhara; यथा|like"],
+  "Covered by the curtain of māyā, beyond the senses and unchanging, you are not seen by the ignorant with deluded eyes — like an actor in costume.",
+  "மாயைத் திரையால் மறைக்கப்பட்டவனும், புலன்களுக்கு எட்டாதவனும், அழிவற்றவனுமான நீ, வேடமிட்ட நடிகனைப் போல, மயங்கிய கண்களுக்குப் புலப்படுவதில்லை."),
+ v(20, "anu", P1, "You come to teach bhakti even to the purest sages — how then can women like us truly see you?",
+  "Kuntī speaks humbly: <b>kathaṃ paśyema hi striyaḥ</b>.",
+  ["तथा|so; परमहंसानां|for the great swans (realised souls)|parama · haṃsa; मुनीनाममलात्मनाम्|for sages of pure heart|munīnām · amala · ātmanām",
+   "भक्तियोगविधानार्थं|to establish the path of devotion|bhakti · yoga · vidhāna · artham; कथं|how; पश्येम|could we see|paśyema; हि|indeed; स्त्रियः|women"],
+  "You come to establish the path of devotion for the greatest sages, pure in heart. How then can we women truly see you?",
+  "பரமஹம்சர்களுக்கும், தூய மனமுடைய முனிவர்களுக்கும் பக்தி யோகத்தை நிலைநாட்ட வருகிறாய். அப்படியிருக்க, பெண்களான நாங்கள் உன்னை எப்படிக் காண்போம்?"),
+ v(21, "anu", P1, "To Kṛṣṇa, son of Vasudeva, joy of Devakī, the boy of Nanda the cowherd, Govinda — again and again I bow.",
+  "Five names, five relationships: Kṛṣṇa · Vāsudeva · Devakī-nandana · Nanda-gopa-kumāra · Govinda.",
+  ["कृष्णाय|to Kṛṣṇa|kṛṣṇa; वासुदेवाय|to Vasudeva's son|vāsudeva; देवकीनन्दनाय|to Devakī's joy|devakī · nandana; च|and",
+   "नन्दगोपकुमाराय|to the son of Nanda the cowherd|nanda · gopa · kumāra; गोविन्दाय|to Govinda|govinda; नमो|bows|namaḥ; नमः|bows|namaḥ"],
+  "To Kṛṣṇa, the son of Vasudeva, the joy of Devakī, the boy of Nanda the cowherd, to Govinda — my salutations again and again.",
+  "கிருஷ்ணனுக்கு, வசுதேவரின் மகனுக்கு, தேவகியின் ஆனந்தனுக்கு, நந்தகோபனின் குமாரனுக்கு, கோவிந்தனுக்கு — மீண்டும் மீண்டும் நமஸ்காரம்."),
+ v(22, "anu", P1, "Bows to the lotus-navelled one, bows to the one with the lotus garland, bows to the lotus-eyed one, bows to your lotus feet.",
+  "<b>paṅkaja</b> four times: nābha (navel) · mālin (garland) · netra (eyes) · aṅghri (feet).",
+  ["नमः|bow; पङ्कजनाभाय|to the lotus-navelled|paṅkaja · nābha; नमः|bow; पङ्कजमालिने|to the one with a lotus garland|paṅkaja · mālin",
+   "नमः|bow; पङ्कजनेत्राय|to the lotus-eyed|paṅkaja · netra; नमस्ते|bow to you|namaḥ · te; पङ्कजाङ्घ्रये|whose feet are lotuses|paṅkaja · aṅghri"],
+  "Salutations to you whose navel is a lotus, who wears a garland of lotuses, whose eyes are like lotuses, whose feet are lotuses.",
+  "தாமரை நாபியனுக்கு நமஸ்காரம்; தாமரை மாலை அணிந்தவனுக்கு நமஸ்காரம்; தாமரைக் கண்ணனுக்கு நமஸ்காரம்; தாமரைத் திருவடியனே, உனக்கு நமஸ்காரம்."),
+ v(23, "vs", P2, "As you freed Devakī from the cruel Kaṃsa's long imprisonment, so you have saved me and my sons from danger after danger.",
+  "The metre lengthens to 12 syllables as Kuntī starts to remember. Devakī was Kuntī's sister-in-law.",
+  ["यथा|just as; हृषीकेश|O Hṛṣīkeśa (lord of the senses)|hṛṣīkeśa; खलेन|by the wicked|khala; देवकी|Devakī",
+   "कंसेन|by Kaṃsa; रुद्धातिचिरं|imprisoned very long|ruddhā · ati · ciram; शुचार्पिता|given over to grief|śucā · arpitā",
+   "विमोचिताहं|I was freed|vimocitā · aham; च|and; सहात्मजा|with my sons|saha · ātmajā; विभो|O mighty one|vibho",
+   "त्वयैव|by you alone|tvayā · eva; नाथेन|as protector|nātha; मुहुर्विपद्गणात्|again and again, from hosts of dangers|muhuḥ · vipad · gaṇāt"],
+  "O Hṛṣīkeśa, just as you freed Devakī, long imprisoned by the wicked Kaṃsa and sunk in grief, so you alone, my protector, have freed me and my sons again and again from many dangers.",
+  "ஹ்ருஷீகேசா, கொடிய கம்சனால் நீண்ட காலம் சிறையிடப்பட்டுத் துயரில் மூழ்கிய தேவகியை விடுவித்ததுபோல், என்னையும் என் மக்களையும் பல ஆபத்துகளிலிருந்து நீ ஒருவனே மீண்டும் மீண்டும் காத்தாய்."),
+ v(24, "vs", P2, "From poison, from the great fire, from the man-eating demon, from the wicked assembly, from forest exile, from great warriors in battle, and now from Aśvatthāmā's weapon — Hari, you protected us.",
+  "A whole Mahābhārata in one verse: the poison cake, the lac house, Hiḍimba, the dice hall, the forest years, Kurukṣetra, the brahmāstra.",
+  ["विषान्महाग्नेः|from poison, from the great fire|viṣāt · mahā · agneḥ; पुरुषाददर्शनाद्|from the sight of the man-eater|puruṣa · ada · darśanāt",
+   "असत्सभाया|from the wicked assembly|asat · sabhāyāḥ; वनवासकृच्छ्रतः|from the hardships of forest life|vana · vāsa · kṛcchrataḥ",
+   "मृधे|in battle; मृधेऽनेकमहारथास्त्रतो|in battle after battle, from the weapons of many great warriors|mṛdhe · aneka · mahā · ratha · astrataḥ",
+   "द्रौण्यस्त्रतश्चास्म|and from Drauṇi's weapon, we were|drauṇi · astrataḥ · ca · āsma; हरेऽभिरक्षिताः|O Hari, fully protected|hare · abhirakṣitāḥ"],
+  "From poison, from the great fire, from the man-eating demon, from the wicked assembly, from the hardships of forest exile, from the weapons of great warriors in battle after battle, and now from the weapon of Aśvatthāmā — O Hari, we have been protected by you.",
+  "நஞ்சு, பெருந்தீ, மனிதனைத் தின்னும் அரக்கன், தீயோர் சபை, வனவாசத் துன்பம், போர்தோறும் மகாரதர்களின் அஸ்திரங்கள், இப்போது அஸ்வத்தாமனின் அஸ்திரம் — இவை எல்லாவற்றிலிருந்தும், ஹரியே, நீ எங்களைக் காத்தாய்."),
+ v(25, "anu", P2, "Let those troubles come again and again, Teacher of the world — for in them we see you, and seeing you ends rebirth.",
+  "The most famous verse: <b>vipadaḥ santu</b> — “may troubles be”. Kuntī would rather have hardship with Kṛṣṇa than comfort without him.",
+  ["विपदः|troubles|vipad; सन्तु|may there be|santu; ताः|those; शश्वत्तत्र|always, there|śaśvat · tatra; तत्र|and there; जगद्गुरो|O teacher of the world|jagat · guru",
+   "भवतो|your|bhavataḥ; दर्शनं|sight|darśana; यत्स्यादपुनर्भवदर्शनम्|which brings the sight that ends rebirth|yat · syāt · apunar · bhava · darśanam"],
+  "Let those troubles come again and again, here and there, O teacher of the world — for in them we see you, and seeing you means no more rebirth.",
+  "உலகின் குருவே, அந்த ஆபத்துகள் எப்போதும் அங்கங்கே வரட்டும்; ஏனெனில் அவற்றில் உன் தரிசனம் கிடைக்கிறது — அதுவே மறுபிறவி இல்லாத நிலையைத் தருவது."),
+ v(26, "anu", P2, "A man swollen with pride of birth, wealth, learning and beauty cannot even call your name — you are reached by those who have nothing.",
+  "Four kinds of pride: <b>janma · aiśvarya · śruta · śrī</b>. <b>akiñcana-gocaram</b> — found by the humble.",
+  ["जन्मैश्वर्यश्रुतश्रीभिरेधमानमदः|whose pride grows from birth, power, learning and beauty|janma · aiśvarya · śruta · śrībhiḥ · edhamāna · madaḥ; पुमान्|a man",
+   "नैवार्हत्यभिधातुं|is not even able to call|na · eva · arhati · abhidhātum; वै|surely; त्वामकिञ्चनगोचरम्|you, who are reached by those who have nothing|tvām · akiñcana · gocaram"],
+  "A man whose pride swells with good birth, power, learning and beauty is not even able to call on you, who are reached by those who have nothing.",
+  "பிறப்பு, செல்வம், கல்வி, அழகு இவற்றால் கர்வம் பெருகிய மனிதன், ஒன்றுமில்லாதவர்களுக்கே எட்டுகிற உன்னை அழைக்கக்கூட தகுதியற்றவன்."),
+ v(27, "anu", P2, "Bows to you, the wealth of those who own nothing, beyond the play of the guṇas, delighting in yourself, peaceful, lord of liberation.",
+  "<b>akiñcana-vittāya</b> — the treasure of the poor.",
+  ["नमोऽकिञ्चनवित्ताय|bows to the wealth of those with nothing|namaḥ · akiñcana · vitta; निवृत्तगुणवृत्तये|who is beyond the workings of the guṇas|nivṛtta · guṇa · vṛtti",
+   "आत्मारामाय|who delights in the Self|ātma · ārāma; शान्ताय|to the peaceful|śānta; कैवल्यपतये|to the lord of liberation|kaivalya · pati; नमः|bows"],
+  "Salutations to you, the wealth of those who own nothing, beyond the workings of the guṇas, content in yourself, peaceful, the lord of liberation.",
+  "ஒன்றுமில்லாதவர்களின் செல்வமே, குணங்களின் செயலுக்கு அப்பாற்பட்டவனே, தன்னிலேயே மகிழ்பவனே, சாந்தனே, முக்தியின் தலைவனே — உனக்கு நமஸ்காரம்."),
+ v(28, "anu", P2, "I know you as Time, the Ruler, without beginning or end, all-pervading, equal to all — the quarrels among beings are their own.",
+  "<b>samaṃ carantam</b> — you treat everyone equally.",
+  ["मन्ये|I think of; त्वां|you; कालमीशानमनादिनिधनं|as Time, the Ruler, without beginning or end|kālam · īśānam · anādi · nidhanam; विभुम्|all-pervading",
+   "समं|equally|sama; चरन्तं|moving|carantam; सर्वत्र|everywhere; भूतानां|among beings|bhūta; यन्मिथः|the mutual|yat · mithaḥ; कलिः|strife"],
+  "I know you as Time, the Ruler, without beginning or end, all-pervading, moving equally everywhere. The strife among beings comes from among themselves.",
+  "உன்னைக் காலமாகவும், ஈசனாகவும், தொடக்கமும் முடிவும் அற்றவனாகவும், எங்கும் நிறைந்தவனாகவும் எண்ணுகிறேன். நீ எல்லோரிடமும் சமமாக இருக்கிறாய்; உயிர்களுக்குள் வரும் சண்டை அவற்றுக்குள்ளேயே பிறக்கிறது."),
+ v(29, "vs", P2, "No one understands what you intend when you act like a human. No one is your favourite, no one your enemy — people only imagine you take sides.",
+  "<b>viṣamā matir nṛṇām</b> — the unevenness is in people's minds, not in him.",
+  ["न|not; वेद|knows; कश्चिद्भगवंश्चिकीर्षितं|anyone, O Lord, what you intend|kaścit · bhagavan · cikīrṣitam",
+   "तवेहमानस्य|of you as you act|tava · īhamānasya; नृणां|of humans|nṛ; विडम्बनम्|imitating|viḍambana",
+   "न|not; यस्य|for whom; कश्चिद्दयितोऽस्ति|is anyone dear|kaścit · dayitaḥ · asti; कर्हिचिद्|at any time|karhicit",
+   "द्वेष्यश्च|or hated|dveṣyaḥ · ca; यस्मिन्विषमा|in whom, partial|yasmin · viṣamā; मतिर्नृणाम्|is people's idea|matiḥ · nṛṇām"],
+  "O Lord, no one knows what you intend when you act as if you were human. No one is especially dear to you, and no one is hated by you — it is only people's idea that you are partial.",
+  "பகவானே, மனிதனைப் போல் நீ செயல்படும்போது உன் எண்ணம் யாருக்கும் தெரியாது. உனக்கு யாரும் தனிப் பிரியமானவர் இல்லை, பகைவரும் இல்லை; நீ பாரபட்சம் காட்டுவதாக நினைப்பது மனிதர்களின் எண்ணமே."),
+ v(30, "anu", P2, "Soul of the universe, you are unborn and do nothing — yet you take birth and act among animals, humans, sages and fish. How astonishing!",
+  "<b>tiryaṅ-nṛ-ṛṣiṣu yādaḥsu</b> — the boar and tortoise, Rāma and Kṛṣṇa, Vāmana and Paraśurāma, the fish.",
+  ["जन्म|birth; कर्म|action; च|and; विश्वात्मन्नजस्याकर्तुरात्मनः|O soul of all, of you, unborn, the non-doer, the Self|viśvātman · ajasya · akartuḥ · ātmanaḥ",
+   "तिर्यङ्नृषिषु|among animals, humans and sages|tiryak · nṛ · ṛṣi; यादःसु|among water creatures|yādas; तदत्यन्तविडम्बनम्|that is the greatest wonder|tat · atyanta · viḍambanam"],
+  "O soul of the universe, that you — unborn, the non-doer, the Self — should take birth and act among animals, humans, sages and water creatures is truly astonishing.",
+  "உலகின் ஆத்மாவே, பிறப்பற்றவனும் செயலற்றவனுமான நீ, விலங்குகள், மனிதர், முனிவர், நீர்வாழ் உயிர்கள் இவற்றிடையே பிறந்து செயல்படுவது பெரும் வியப்பே."),
+ v(31, "vt", P2, "When Yaśodā took up a rope because you had been naughty, you stood with tearful, kohl-smudged, frightened eyes and head bowed. Fear itself fears you — that sight bewilders me.",
+  "The metre becomes the long, flowing vasantatilakā for this tender picture of baby Kṛṣṇa caught after the butter theft.",
+  ["गोप्याददे|the gopī (Yaśodā) took up|gopī · ādade; त्वयि|when you; कृतागसि|had done wrong|kṛta · āgasi; दाम|a rope|dāman; तावद्|then",
+   "या|which; ते|your; दशाश्रुकलिलाञ्जनसम्भ्रमाक्षम्|state, eyes flooded with tears, kohl running, frightened|daśā · aśru · kalila · añjana · sambhrama · akṣam",
+   "वक्त्रं|face; निनीय|lowering|ninīya; भयभावनया|out of fear|bhaya · bhāvanā; स्थितस्य|of you standing|sthita",
+   "सा|that; मां|me; विमोहयति|bewilders|vimohayati; भीरपि|even fear|bhīḥ · api; यद्बिभेति|which fears you|yat · bibheti"],
+  "When you had been naughty and the gopī Yaśodā took up a rope, you stood with your face lowered in fear, your eyes flooded with tears and smudged with kohl. Fear itself fears you — and that sight bewilders me.",
+  "நீ குறும்பு செய்தபோது யசோதை கயிற்றை எடுத்தாள். கண்ணீரால் மை கலைந்த, அச்சம் நிறைந்த கண்களுடன், முகம் தாழ்த்தி நின்றாய். அச்சமே உன்னைக் கண்டு அஞ்சும்; ஆயினும் நீ அஞ்சிய அந்தக் காட்சி என்னை மயக்குகிறது."),
+ v(32, "anu", P3, "Some say the unborn was born for the glory of the pious King Yadu, in his dear family, as sandalwood appears in the Malaya hills.",
+  "Verses 32–35 give four answers to “why were you born?”",
+  ["केचिदाहुरजं|some say that the unborn|kecit · āhuḥ · ajam; जातं|was born|jāta; पुण्यश्लोकस्य|of the pious|puṇya · śloka; कीर्तये|for the glory|kīrti",
+   "यदोः|of Yadu; प्रियस्यान्ववाये|in the line of the dear (king)|priyasya · anvavāye; मलयस्येव|as of the Malaya hills|malayasya · iva; चन्दनम्|sandalwood"],
+  "Some say that you, the unborn, were born in the family of the pious and beloved King Yadu for his glory — as sandalwood appears in the Malaya hills.",
+  "பிறப்பற்ற நீ, புண்ணியனான யது மன்னனின் புகழுக்காக, அவனது அன்பான குலத்தில் — மலய மலையில் சந்தனம் தோன்றுவதுபோல் — பிறந்தாய் என்று சிலர் சொல்கிறார்கள்."),
+ v(33, "anu", P3, "Others say you came, though unborn, because Vasudeva and Devakī prayed for you — for their welfare and to destroy the enemies of the gods.",
+  "Answer two: for your parents' prayer.",
+  ["अपरे|others (say); वसुदेवस्य|of Vasudeva|vasudeva; देवक्यां|in Devakī|devakī; याचितोऽभ्यगात्|being prayed for, you came|yācitaḥ · abhyagāt",
+   "अजस्त्वमस्य|you, the unborn, for his|ajaḥ · tvam · asya; क्षेमाय|welfare|kṣema; वधाय|for the killing|vadha; च|and; सुरद्विषाम्|of the gods' enemies|sura · dviṣ"],
+  "Others say that you, the unborn, came as the son of Vasudeva and Devakī because they prayed for you — for their welfare and to destroy the enemies of the gods.",
+  "வசுதேவரும் தேவகியும் வேண்டியதால், அவர்களின் நலனுக்காகவும் தேவர்களின் பகைவரை அழிக்கவும், பிறப்பற்ற நீ வந்தாய் என்று மற்றவர்கள் சொல்கிறார்கள்."),
+ v(34, "anu", P3, "Others say you were born, at Brahmā's request, to lift the burden from the earth, which was sinking like an overloaded boat at sea.",
+  "Answer three: <b>bhuvo nāva ivodadhau</b> — the earth like a boat sinking in the ocean.",
+  ["भारावतारणायान्ये|others (say), to remove the burden|bhāra · avatāraṇāya · anye; भुवो|of the earth|bhū; नाव|a boat|nau; इवोदधौ|like, in the ocean|iva · udadhau",
+   "सीदन्त्या|sinking|sīdantī; भूरिभारेण|with a great load|bhūri · bhāra; जातो|you were born|jāta; ह्यात्मभुवार्थितः|asked by Brahmā|hi · ātmabhuvā · arthitaḥ"],
+  "Others say that, asked by Brahmā, you were born to lift the burden of the earth, which was sinking under its great load like a boat at sea.",
+  "கடலில் மூழ்கும் படகுபோல் பெரும் சுமையால் அமிழ்ந்த பூமியின் பாரத்தை இறக்க, பிரம்மா வேண்டியதால் நீ பிறந்தாய் என்று வேறு சிலர் சொல்கிறார்கள்."),
+ v(35, "anu", P3, "And some say you came so that people suffering in this world from ignorance, desire and karma would have deeds of yours to hear about and remember.",
+  "Answer four, Kuntī's favourite: to give us stories — <b>śravaṇa-smaraṇārhāṇi</b>, worth hearing and remembering.",
+  ["भवेऽस्मिन्क्लिश्यमानानामविद्याकामकर्मभिः|for those suffering in this world from ignorance, desire and action|bhave · asmin · kliśyamānānām · avidyā · kāma · karmabhiḥ",
+   "श्रवणस्मरणार्हाणि|deeds worth hearing and remembering|śravaṇa · smaraṇa · arhāṇi; करिष्यन्निति|to perform — thus|kariṣyan · iti; केचन|some (say)"],
+  "And some say you came to perform deeds worth hearing about and remembering, for those who suffer in this world from ignorance, desire and karma.",
+  "இவ்வுலகில் அறியாமை, ஆசை, கர்மம் இவற்றால் துன்புறுவோர் கேட்டு நினைக்கத் தக்க செயல்களைச் செய்யவே நீ வந்தாய் என்று சிலர் சொல்கிறார்கள்."),
+ v(36, "vs", P3, "Those who hear, sing, speak, remember and rejoice in your deeds soon see your lotus feet, which stop the flow of rebirth.",
+  "Five things to do: <b>śṛṇvanti · gāyanti · gṛṇanti · smaranti · nandanti</b> — hear, sing, tell, remember, rejoice.",
+  ["शृण्वन्ति|they hear|śṛṇvanti; गायन्ति|sing|gāyanti; गृणन्त्यभीक्ष्णशः|speak of, constantly|gṛṇanti · abhīkṣṇaśaḥ",
+   "स्मरन्ति|remember|smaranti; नन्दन्ति|rejoice in|nandanti; तवेहितं|your deeds|tava · īhitam; जनाः|people",
+   "त|they; एव|alone; पश्यन्त्यचिरेण|see before long|paśyanti · acireṇa; तावकं|your|tāvaka",
+   "भवप्रवाहोपरमं|which stop the stream of rebirth|bhava · pravāha · uparama; पदाम्बुजम्|lotus feet|pada · ambuja"],
+  "Those people who constantly hear, sing, speak of, remember and rejoice in your deeds — they alone soon see your lotus feet, which stop the stream of rebirth.",
+  "உன் செயல்களை இடைவிடாமல் கேட்டு, பாடி, பேசி, நினைத்து, மகிழும் மக்களே, பிறவி வெள்ளத்தை நிறுத்தும் உன் திருவடித் தாமரைகளை விரைவில் காண்கிறார்கள்."),
+ v(37, "vs", P4, "Lord, will you leave us today — your friends who live by you, who have no shelter but your feet, while kings are against us?",
+  "Now the plea: Kṛṣṇa's chariot is ready to leave.",
+  ["अप्यद्य|today then|api · adya; नस्त्वं|us, you|naḥ · tvam; स्वकृतेहित|O you who do all your own work|sva · kṛta · īhita; प्रभो|O Lord",
+   "जिहाससि|do you wish to leave|jihāsasi; स्वित्सुहृदोऽनुजीविनः|perhaps, your friends who depend on you|svit · suhṛdaḥ · anujīvinaḥ",
+   "येषां|for whom; न|not; चान्यद्भवतः|any other than your|ca · anyat · bhavataḥ; पदाम्बुजात्|lotus feet|pada · ambuja",
+   "परायणं|refuge|parāyaṇa; राजसु|among kings|rājan; योजितांहसाम्|who have caused hostility|yojita · aṃhasām"],
+  "O Lord, who accomplish all your own work — will you leave us today, your friends who depend on you, who have no refuge but your lotus feet, while the kings are hostile to us?",
+  "பிரபுவே, உன்னையே நம்பி வாழும் நண்பர்களான எங்களை இன்று விட்டுச் செல்லப் போகிறாயா? மன்னர்கள் எங்களுக்குப் பகைவராக இருக்கும்போது, உன் திருவடியைத் தவிர எங்களுக்கு வேறு புகல் இல்லை."),
+ v(38, "anu", P4, "Without you, who are we — the Pāṇḍavas and Yadus — but names and shapes, like the senses without the soul?",
+  "<b>hṛṣīkāṇām iveśituḥ</b> — like the senses when their master, the soul, has gone.",
+  ["के|who; वयं|are we|vayam; नामरूपाभ्यां|in name and form|nāma · rūpa; यदुभिः|with the Yadus|yadu; सह|together; पाण्डवाः|the Pāṇḍavas",
+   "भवतोऽदर्शनं|your absence|bhavataḥ · adarśanam; यर्हि|when; हृषीकाणामिवेशितुः|like the senses without their master|hṛṣīkāṇām · iva · īśituḥ"],
+  "When you are no longer seen, who are we — the Pāṇḍavas, along with the Yadus — but name and form? We are like the senses without their master.",
+  "நீ காணப்படாதபோது, பாண்டவர்களும் யாதவர்களுமான நாங்கள் யார்? பெயரும் உருவமும் மட்டுமே — ஆத்மா நீங்கிய புலன்களைப் போல."),
+ v(39, "anu", P4, "Gadādhara, this land, now marked with your footprints, will not shine as it does today once you have gone.",
+  "<b>tvat-padair aṅkitā</b> — the earth is beautiful because it bears his footprints.",
+  ["नेयं|this will not|na · iyam; शोभिष्यते|shine|śobhiṣyate; तत्र|then; यथेदानीं|as now|yathā · idānīm; गदाधर|O bearer of the mace|gadā · dhara",
+   "त्वत्पदैरङ्किता|marked by your feet|tvat · padaiḥ · aṅkitā; भाति|shines|bhāti; स्वलक्षणविलक्षितैः|with their own special marks|sva · lakṣaṇa · vilakṣitaiḥ"],
+  "O bearer of the mace, this land will not shine then as it does now, marked by your footprints with their own special signs.",
+  "கதாதரா, உன் தனிச் சின்னங்கள் கொண்ட திருவடிச் சுவடுகளால் இப்போது ஒளிரும் இந்த பூமி, நீ சென்றபின் இப்படி ஒளிராது."),
+ v(40, "anu", P4, "These lands are rich, their crops and plants ripe; forests, hills, rivers and seas flourish — because you look upon them.",
+  "<b>tava vīkṣitaiḥ</b> — by your glances, all of nature thrives.",
+  ["इमे|these; जनपदाः|lands|janapada; स्वृद्धाः|prosperous|su · ṛddha; सुपक्वौषधिवीरुधः|with ripe crops and plants|su · pakva · oṣadhi · vīrudh",
+   "वनाद्रिनद्युदन्वन्तो|forests, hills, rivers and seas|vana · adri · nadī · udanvantaḥ; ह्येधन्ते|indeed flourish|hi · edhante; तव|your; वीक्षितैः|by the glances|vīkṣita"],
+  "These lands are prosperous, their crops and plants ripe; the forests, hills, rivers and seas all flourish — by your glances.",
+  "இந்த நாடுகள் செழித்திருக்கின்றன; பயிர்களும் செடிகளும் நன்கு கனிந்திருக்கின்றன; காடுகள், மலைகள், ஆறுகள், கடல்கள் எல்லாம் உன் பார்வையாலேயே வளம் பெறுகின்றன."),
+ v(41, "anu", P4, "Lord of the universe, cut this rope of attachment I have for my own — the Pāṇḍavas and the Vṛṣṇis.",
+  "Kuntī asks for detachment — even from her own sons and her birth family.",
+  ["अथ|so now; विश्वेश|O lord of all|viśva · īśa; विश्वात्मन्विश्वमूर्ते|O soul of all, O form of all|viśvātman · viśva · mūrte; स्वकेषु|for my own|svaka; मे|my",
+   "स्नेहपाशमिमं|this rope of affection|sneha · pāśam · imam; छिन्धि|cut; दृढं|firm|dṛḍha; पाण्डुषु|for the Pāṇḍavas|pāṇḍu; वृष्णिषु|for the Vṛṣṇis|vṛṣṇi"],
+  "So now, O lord of the universe, soul of the universe, form of the universe — cut this firm rope of affection that binds me to my own people, the Pāṇḍavas and the Vṛṣṇis.",
+  "ஆகவே, உலகின் ஈசனே, உலகின் ஆத்மாவே, உலக வடிவனே! பாண்டவர்கள், விருஷ்ணிகள் ஆகிய என்னவர்களிடம் எனக்குள்ள உறுதியான பாசக் கயிற்றை அறுத்துவிடு."),
+ v(42, "anu", P4, "Lord of Madhu, may my mind flow to you alone, without stopping, as the Gaṅgā flows to the sea.",
+  "<b>gaṅgevaugham udanvati</b> — like the Gaṅgā's stream into the ocean.",
+  ["त्वयि|in you; मेऽनन्यविषया|my, with no other object|me · ananya · viṣayā; मतिर्मधुपतेऽसकृत्|mind, O lord of Madhu, constantly|matiḥ · madhupate · asakṛt",
+   "रतिमुद्वहतादद्धा|may it bear love, truly|ratim · udvahatāt · addhā; गङ्गेवौघमुदन्वति|as the Gaṅgā (carries) its stream to the ocean|gaṅgā · iva · ogham · udanvati"],
+  "O lord of Madhu, may my mind, with no other object, constantly carry its love to you — as the Gaṅgā carries its stream into the ocean.",
+  "மதுபதியே, வேறு எதையும் நாடாத என் மனம், கங்கை தன் வெள்ளத்தைக் கடலுக்குக் கொண்டு செல்வதுபோல், இடைவிடாமல் உன்னிடமே அன்பைச் செலுத்தட்டும்."),
+ v(43, "vt", P4, "Śrī Kṛṣṇa, friend of Arjuna, best of the Vṛṣṇis, destroyer of wicked kings, Govinda who ends the suffering of cows, brāhmaṇas and gods, Lord of yoga, teacher of all — Bhagavān, I bow to you.",
+  "The prayer ends in vasantatilakā with a garland of names. <b>kṛṣṇa-sakha</b> — friend of Kṛṣṇā (Draupadī) or of Arjuna.",
+  ["श्रीकृष्ण|O Śrī Kṛṣṇa|śrī · kṛṣṇa; कृष्णसख|O friend of Arjuna|kṛṣṇa · sakha; वृष्ण्यृषभावनिध्रुग्|O best of the Vṛṣṇis, (destroyer of) those who harm the earth|vṛṣṇi · ṛṣabha · avani · dhruk",
+   "राजन्यवंशदहनानपवर्गवीर्य|who burns the lines of (wicked) kings, of undiminished strength|rājanya · vaṃśa · dahana · anapavarga · vīrya",
+   "गोविन्द|O Govinda; गोद्विजसुरार्तिहरावतार|who descends to end the suffering of cows, brāhmaṇas and gods|go · dvija · sura · ārti · hara · avatāra",
+   "योगेश्वराखिलगुरो|O lord of yoga, teacher of all|yoga · īśvara · akhila · guru; भगवन्नमस्ते|O Bhagavān, I bow to you|bhagavan · namaḥ · te"],
+  "O Śrī Kṛṣṇa, friend of Arjuna, best of the Vṛṣṇis, destroyer of the kings who harmed the earth, of undiminished strength; O Govinda, who comes down to end the suffering of cows, brāhmaṇas and gods; O lord of yoga, teacher of all — O Bhagavān, I bow to you.",
+  "ஸ்ரீகிருஷ்ணா, அர்ஜுனனின் நண்பனே, விருஷ்ணிகளில் சிறந்தவனே, பூமிக்குத் தீங்கிழைத்த மன்னர் குலங்களை எரித்தவனே, குன்றாத வீரனே! பசுக்கள், அந்தணர், தேவர்களின் துயர் தீர்க்க அவதரித்த கோவிந்தா! யோகேஸ்வரா, அனைவரின் குருவே — பகவானே, உனக்கு நமஸ்காரம்.")
+];
+const ICONS = [
+  {t:"The actor", w:"नटो", v:"v19", d:"the Lord in costume", svg:'<path d="M8 8h18v8c0 6-4 10-9 10s-9-4-9-10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 14h3M19 14h3M13 20c2 2 6 2 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {t:"Lotus", w:"पङ्कजनाभाय", v:"v22", d:"four times in one verse", svg:'<path d="M17 28c-6 0-11-4-11-9 4 0 8 2 11 6 3-4 7-6 11-6 0 5-5 9-11 9zM17 25c-3-4-3-10 0-16 3 6 3 12 0 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'},
+  {t:"Fire", w:"विषान्महाग्नेः", v:"v24", d:"the house of lac", svg:'<path d="M17 29c-6 0-9-4-9-8 0-5 4-7 5-12 3 2 4 5 4 7 1-2 2-3 2-6 4 3 6 7 6 11 0 4-3 8-8 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'},
+  {t:"The rope", w:"दाम", v:"v31", d:"Yaśodā ties the child", svg:'<path d="M6 10c6-4 10 4 16 0s8 4 6 8-8 2-12 6-10 2-10-2 4-6 8-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {t:"Sandalwood", w:"चन्दनम्", v:"v32", d:"born in the Malaya hills", svg:'<path d="M4 28l9-14 5 7 4-5 8 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M22 10v-4M20 8h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {t:"The boat", w:"नाव", v:"v34", d:"the sinking earth", svg:'<path d="M4 20h26l-4 6H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M17 20V6l8 10h-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 30c3-2 5-2 8 0s5 2 8 0 5-2 8 0" fill="none" stroke="currentColor" stroke-width="1.5"/>'},
+  {t:"Gaṅgā to the sea", w:"गङ्गेवौघमुदन्वति", v:"v42", d:"a mind flowing to him", svg:'<path d="M6 4c4 6-4 10 0 16s10 4 12 8M30 26c-4 0-8 2-12 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}
+];
+return {
+  key:"kst", titleDv:"कुन्तीस्तुतिः", verses:VERSES, icons:ICONS,
+  meter:{name:"Three metres", kind:"anushtubh",
+    intro:"Most verses are <b>anuṣṭubh</b> (8 syllables a quarter). When Kuntī remembers how Kṛṣṇa saved them, the lines lengthen to <b>vaṃśastha</b> (12: verses 23, 24, 29, 36, 37), and the two most tender moments — baby Kṛṣṇa afraid of the rope (31) and the closing garland of names (43) — are in <b>vasantatilakā</b> (14).",
+    quiz:{q:"In verse 25, what does Kuntī ask Kṛṣṇa for?", opts:["More troubles, because in them she sees him","A peaceful kingdom for her sons","Victory over Duryodhana","A long life"],
+      why:"<b>vipadaḥ santu tāḥ śaśvat</b> — “let those troubles come always”, because each one brought Kṛṣṇa's darśan."}},
+  overview({R}){
+    document.getElementById("vipada").innerHTML = VERSES[7].L.map(l => l.words.map(w => R(w[0])).join(" ")).join("<br>");
+  }
+};
+})();
+</script>
+<script src="sloka.js"></script>
+</body>
+</html>
