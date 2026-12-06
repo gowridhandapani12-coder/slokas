@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gopi Gita</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="sloka.css">
+<script src="auth.js"></script>
+<style>
+.prasa{display:grid;gap:6px;margin-top:10px;font-family:var(--f-verse);font-size:1.1rem;line-height:1.6;overflow-wrap:anywhere}
+.prasa mark{background:var(--blush);color:#3b2b21;border-radius:4px;padding:0 2px}
+</style>
+</head>
+<body>
+<template id="overview">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Śrīmad Bhāgavatam 10.31 · Sanskrit · 19 verses</p>
+          <div class="ttl" id="heroTitle"></div>
+          <h1>Gopi Gita</h1>
+          <p class="lead" style="margin-top:8px">The song of the gopīs. On the autumn night of the rāsa dance, Kṛṣṇa suddenly disappeared. Searching the forest by the Yamunā, the gopīs sat together and sang to him — loving, teasing, pleading — until he appeared again in the next chapter.</p>
+        </div>
+        <div class="card ring" id="ringCard"></div>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><span>Sung by</span><b>The gopīs of Vraja</b><span>together, as one voice</span></div>
+        <div class="fact"><span>Where</span><b>Bhāgavatam 10.31</b><span>Skandha 10, chapter 31, all 19 verses</span></div>
+        <div class="fact"><span>Setting</span><b>The rāsa night</b><span>a moonlit autumn night, by the Yamunā</span></div>
+        <div class="fact"><span>Metre</span><b>11 syllables</b><span>a lilting beat; verse 19 changes to vasantatilakā</span></div>
+        <div class="fact"><span>Sound pattern</span><b>Second-syllable rhyme</b><span>see the card below</span></div>
+        <div class="fact"><span>Learning from</span><b>Her Skandha 10a PDF</b><span>sanskritdocuments.org, Tamil script</span></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>The shape of the song</h2><span class="muted" style="font-size:.85rem">Tap a block to open it</span></div>
+        <div class="gems" id="gems" style="margin-top:14px"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>The secret of the rhythm</h2>
+          <p class="muted" style="margin:6px 0 4px">In nearly every verse, all four quarters share the same <b>second</b> syllable sound. Know the first line and you have a clue to the other three.</p>
+          <div class="prasa" id="prasa"></div>
+        </div>
+        <div class="card">
+          <h2>What the gopīs ask for</h2>
+          <div class="tip"><b>1</b> We are searching for you · <b>2–3</b> you saved us before — why let us die now? · <b>4</b> you are the Lord of all · <b>5–7</b> place your hand and feet on us · <b>8, 14</b> revive us with your lips · <b>9</b> your stories are life itself · <b>10–12</b> we remember your smile, your walk, your evening return · <b>13</b> your feet ease every pain · <b>15</b> a moment without you is an age · <b>16–18</b> we left everything for you · <b>19</b> we worry about your tender feet on the forest stones.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Remember the openings</h2>
+        <p class="muted" style="margin:6px 0 14px">The first sound of each verse, in order.</p>
+        <div class="mn" id="openings"></div>
+        <div class="tip" style="margin-top:14px">Verse 9, <b>tava kathāmṛtam</b>, is often sung on its own: those who spread Kṛṣṇa's stories are the most generous people on earth.</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>Pictures in the song</h2><span class="muted" style="font-size:.85rem">Tap one to see the word in its verse</span></div>
+        <div class="icons" id="icons" style="margin-top:14px"></div>
+      </div>
+</template>
+<script>
+const SLOKA = (() => {
+// "dv|meaning|breakdown; dv|meaning; …" → [[dv, meaning, breakdown], …]. A ";" inside a meaning stays with it.
+const W = s => s.split(";").reduce((a, x) => { if (!x.includes("|")) { a[a.length - 1][1] += ";" + x; return a; } a.push(x.split("|").map(y => y.trim())); return a; }, []).map(([dv, g, b]) => [dv, g, b || g]);
+const GG = {meter:"gopigita", pat:"LLLGLGGLGLx", meterNote:"11 syllables a quarter: short–short–short–long, short–long–long, short–long–short–long. The four quarters share their second syllable."};
+const VT = {meter:"vasantatilaka", pat:"GGLGLLLGLLGLGx", meterNote:"Vasantatilakā: 14 syllables a quarter, for the tender last verse."};
+const v = (n, hook, tip, q, en, ta, extra) => Object.assign({id:"v" + n, n:String(n), label:"Verse " + n, hook, tip, lines:q.map(W), en, ta}, GG, extra || {});
+const VERSES = [
+ v(1, "Vraja is glorious because you were born here; Lakṣmī lives here always. Beloved, show yourself — we are searching everywhere for you.",
+  "Second syllables: <b>ja-ya</b>-ti · <b>śra-ya</b>-ta · <b>da-yi</b>-ta · <b>tva-yi</b>. <b>tvayi dhṛtāsavaḥ</b> — “our lives are held in you”.",
+  ["जयति|is glorious; तेऽधिकं|very much, by your|te · adhikam; जन्मना|birth|janman; व्रजः|Vraja",
+   "श्रयत|lives|śrayate; इन्दिरा|Lakṣmī; शश्वदत्र|always here|śaśvat · atra; हि|indeed",
+   "दयित|O beloved|dayita; दृश्यतां|be seen|dṛśyatām; दिक्षु|in all directions|diś; तावकास्|your own (devotees)|tāvaka",
+   "त्वयि|in you; धृतासवस्त्वां|who hold their lives — you|dhṛta · asavaḥ · tvām; विचिन्वते|search for|vicinvate"],
+  "Because of your birth, Vraja is glorious above all, and Lakṣmī lives here always. Beloved, show yourself! Your own people, whose lives are held in you, are searching for you everywhere.",
+  "உன் பிறப்பால் விரஜம் மிகவும் சிறக்கிறது; லக்ஷ்மி இங்கு எப்போதும் வசிக்கிறாள். அன்பனே, காட்சி கொடு! உன்னிடம் உயிரை வைத்த உன்னவர்கள் எல்லாத் திசைகளிலும் உன்னைத் தேடுகிறோம்."),
+ v(2, "Lord of love, your eyes, lovelier than an autumn lotus, are killing us — your unpaid servants. Is that not murder too?",
+  "Second syllables: śa-<b>ra</b> · sa-<b>ra</b> · su-<b>ra</b> · va-<b>ra</b>. A loving tease: <b>aśulka-dāsikāḥ</b> — “servants who ask no wages”.",
+  ["शरदुदाशये|in an autumn pond|śarad · udāśaya; साधुजातसत्|beautifully grown, fine|sādhu · jāta · sat",
+   "सरसिजोदरश्रीमुषा|stealing the beauty of the lotus's heart|sarasija · udara · śrī · muṣ; दृशा|with your glance|dṛś",
+   "सुरतनाथ|O lord of love|surata · nātha; तेऽशुल्कदासिका|us, your unpaid servants|te · aśulka · dāsikāḥ",
+   "वरद|O giver of boons|varada; निघ्नतो|for you who are killing|nighnataḥ; नेह|is it not here|na · iha; किं|what; वधः|killing"],
+  "O lord of love, O giver of boons — with a glance that steals the beauty of the heart of a lotus grown in an autumn pond, you are killing us, your unpaid servants. Is that not killing too?",
+  "அன்பின் தலைவனே, வரம் தருபவனே! சரத்காலக் குளத்தில் மலர்ந்த தாமரையின் உள்ளழகைத் திருடும் உன் பார்வையால், கூலி கேட்காத உன் அடியார்களான எங்களைக் கொல்கிறாய் — இதுவும் கொலை அல்லவா?"),
+ v(3, "You saved us again and again — from poison water, the serpent, demons, storm, lightning and fire. Why let us die now?",
+  "Second syllables: vi-<b>ṣa</b> · var-<b>ṣa</b> · vṛ-<b>ṣa</b> · ṛ-<b>ṣa</b>. Each danger is a story: Kāliya's poison, Aghāsura, Indra's storm. The second quarter has 10 syllables, as in her text.",
+  ["विषजलाप्ययाद्व्यालराक्षसाद्|from death by poisoned water, from the serpent-demon|viṣa · jala · apyaya · vyāla · rākṣasa",
+   "वर्षमारुताद्वैद्युतानलात्|from rain and wind, from lightning and fire|varṣa · māruta · vaidyuta · anala",
+   "वृषमयात्मजाद्विश्वतोभयाद्|from the bull-demon, from Maya's son, from fear on every side|vṛṣa · maya · ātmaja · viśvataḥ · bhaya",
+   "ऋषभ|O best one|ṛṣabha; ते|by you; वयं|we; रक्षिता|were protected|rakṣita; मुहुः|again and again"],
+  "O best of men, again and again you have protected us — from death by the poisoned water, from the serpent-demon, from rain and storm, from lightning and fire, from the bull-demon, from Maya's son, from fear on every side.",
+  "நஞ்சு நீரால் வரும் மரணம், பாம்பு அரக்கன், மழை, புயல், மின்னல், தீ, காளை அரக்கன், மயனின் மகன், எல்லாப் பக்கத்து அச்சம் — இவற்றிலிருந்து, சிறந்தவனே, நீ எங்களை மீண்டும் மீண்டும் காத்தாய்.",
+  {irreg:true}),
+ v(4, "You are not just Yaśodā's son — you are the inner witness of all beings, born in the Yādava line at Brahmā's prayer.",
+  "Second syllables: na-<b>kha</b> · a-<b>khi</b> · vi-<b>kha</b> · sa-<b>kha</b>. They call him <b>sakha</b> — friend.",
+  ["न|not; खलु|indeed; गोपिकानन्दनो|the son of a gopī|gopikā · nandana; भवान्|you",
+   "अखिलदेहिनामन्तरात्मदृक्|the inner seer of all embodied beings|akhila · dehin · antarātma · dṛś",
+   "विखनसार्थितो|prayed for by Brahmā|vikhanas · arthita; विश्वगुप्तये|to protect the world|viśva · gupti",
+   "सख|O friend|sakha; उदेयिवान्सात्वतां|you were born, of the Sātvatas|udeyivān · sātvatām; कुले|in the family"],
+  "You are surely not only the son of a gopī, O friend — you are the inner witness of all beings. Prayed for by Brahmā to protect the world, you were born in the family of the Sātvatas.",
+  "நண்பனே, நீ கோபியின் மகன் மட்டுமல்லன்; எல்லா உயிர்களின் உள்ளிருந்து காண்பவன். உலகைக் காக்க பிரம்மா வேண்டியதால் சாத்வதர் குலத்தில் தோன்றினாய்."),
+ v(5, "Best of the Vṛṣṇis, place on our heads your lotus hand, which grants fearlessness and every wish, and once held Lakṣmī's hand.",
+  "Second syllables: vi-<b>ra</b> · ca-<b>ra</b> · ka-<b>ra</b> · śi-<b>ra</b>. <b>śrī-kara-graham</b> — the hand that took Lakṣmī's hand in marriage.",
+  ["विरचिताभयं|which gives fearlessness|viracita · abhaya; वृष्णिधुर्य|O leader of the Vṛṣṇis|vṛṣṇi · dhurya; ते|your",
+   "चरणमीयुषां|to those who come to your feet|caraṇam · īyuṣām; संसृतेर्भयात्|out of fear of saṃsāra|saṃsṛteḥ · bhayāt",
+   "करसरोरुहं|lotus hand|kara · saroruha; कान्त|O beloved|kānta; कामदं|that grants wishes|kāmada",
+   "शिरसि|on the head|śiras; धेहि|place; नः|our; श्रीकरग्रहम्|that held Lakṣmī's hand|śrī · kara · graha"],
+  "O leader of the Vṛṣṇis, O beloved — place on our heads your lotus hand, which gives fearlessness to those who come to your feet in fear of saṃsāra, which grants every wish, and which held Lakṣmī's hand.",
+  "விருஷ்ணிகளின் தலைவனே, அன்பனே! சம்சார அச்சத்தால் உன் திருவடி அடைந்தவர்களுக்கு அபயம் தருவதும், விருப்பங்களை நிறைவேற்றுவதும், லக்ஷ்மியின் கரம் பற்றியதுமான உன் தாமரைக் கையை எங்கள் தலையில் வை."),
+ v(6, "Hero who ends Vraja's pain, whose smile humbles your own people's pride — accept us as your servants; show us your lotus face.",
+  "Second syllables: vra-<b>ja</b> · ni-<b>ja</b> · bha-<b>ja</b> · ja-la. <b>nija-jana-smaya-dhvaṃsana-smita</b>: his smile breaks his devotees' pride.",
+  ["व्रजजनार्तिहन्वीर|O hero who ends the pain of Vraja's people|vraja · jana · ārti · han · vīra; योषितां|of the women|yoṣit",
+   "निजजनस्मयध्वंसनस्मित|whose smile destroys the pride of your own people|nija · jana · smaya · dhvaṃsana · smita",
+   "भज|accept; सखे|O friend; भवत्किङ्करीः|your servants|bhavat · kiṅkarī; स्म|indeed; नो|us",
+   "जलरुहाननं|lotus face|jalaruha · ānana; चारु|lovely; दर्शय|show"],
+  "O hero who ends the suffering of Vraja's people, whose smile destroys the pride of your own — O friend, accept us women as your servants, and show us your lovely lotus face.",
+  "விரஜ மக்களின் துன்பம் போக்கும் வீரனே, உன்னவர்களின் கர்வத்தை அழிக்கும் புன்னகையனே, நண்பனே! உன் பணிப்பெண்களாக எங்களை ஏற்று, உன் அழகிய தாமரை முகத்தைக் காட்டு."),
+ v(7, "Your lotus feet destroy the sins of those who bow, follow the cows, are Lakṣmī's home, and danced on Kāliya's hoods — place them on us and end our longing.",
+  "Second syllables: pra-<b>ṇa</b> · tṛ-<b>ṇa</b> · pha-<b>ṇi</b> · kṛ-<b>ṇu</b>. <b>phaṇi-phaṇārpitam</b>: the feet that danced on the serpent Kāliya's hoods.",
+  ["प्रणतदेहिनां|of beings who bow|praṇata · dehin; पापकर्शनं|which wear away sin|pāpa · karśana",
+   "तृणचरानुगं|which follow the grazing cows|tṛṇa · cara · anuga; श्रीनिकेतनम्|the home of Lakṣmī|śrī · niketana",
+   "फणिफणार्पितं|placed on the serpent's hoods|phaṇi · phaṇā · arpita; ते|your; पदाम्बुजं|lotus feet|pada · ambuja",
+   "कृणु|place|kṛṇu; कुचेषु|on our breasts|kuca; नः|our; कृन्धि|cut away; हृच्छयम्|the longing in our hearts|hṛt · śaya"],
+  "Your lotus feet destroy the sins of all who bow to them; they follow the grazing cows; they are the home of Lakṣmī; they were placed on the serpent's hoods. Place them on our hearts and cut away our longing.",
+  "வணங்குவோரின் பாவத்தை அழிப்பவையும், மேயும் பசுக்களைப் பின்தொடர்பவையும், லக்ஷ்மியின் இருப்பிடமும், காளியனின் படங்களில் வைக்கப்பட்டவையுமான உன் திருவடித் தாமரைகளை எங்கள் மார்பில் வைத்து, எங்கள் ஏக்கத்தைப் போக்கு."),
+ v(8, "Lotus-eyed hero, your sweet words charm even the wise; we are fainting — revive us with the nectar of your lips.",
+  "Second syllables: ma-<b>dhu</b> · bu-<b>dha</b> · vi-<b>dhi</b> · a-<b>dha</b>.",
+  ["मधुरया|sweet|madhura; गिरा|by your voice|gir; वल्गुवाक्यया|with charming words|valgu · vākya",
+   "बुधमनोज्ञया|pleasing to the wise|budha · manojña; पुष्करेक्षण|O lotus-eyed one|puṣkara · īkṣaṇa",
+   "विधिकरीरिमा|these servants of yours|vidhikarīḥ · imāḥ; वीर|O hero; मुह्यतीर्|who are fainting|muhyatī",
+   "अधरसीधुनाप्याययस्व|revive with the nectar of your lips|adhara · sīdhu · āpyāyayasva; नः|us"],
+  "O lotus-eyed hero, by your sweet voice and charming words that delight even the wise, we, your servants, are swooning. Revive us with the nectar of your lips.",
+  "தாமரைக் கண்ணனே, வீரனே! ஞானிகளையும் மகிழ்விக்கும் உன் இனிய குரலாலும் அழகிய சொற்களாலும் மயங்கும் உன் பணிப்பெண்களான எங்களை உன் இதழ் அமுதால் உயிர்ப்பி."),
+ v(9, "The nectar of your stories gives life to the suffering, is praised by poets, takes away sin, blesses the ears — those who spread it are the most generous on earth.",
+  "Second syllables: ta-<b>va</b> · ka-<b>vi</b> · śra-<b>va</b> · bhu-<b>vi</b>. The most-quoted verse: <b>bhūri-dā janāḥ</b> — “they are the great givers”.",
+  ["तव|your; कथामृतं|nectar of stories|kathā · amṛta; तप्तजीवनं|life for the suffering|tapta · jīvana",
+   "कविभिरीडितं|praised by the poets|kavibhiḥ · īḍita; कल्मषापहम्|which removes sin|kalmaṣa · apaha",
+   "श्रवणमङ्गलं|auspicious to hear|śravaṇa · maṅgala; श्रीमदाततं|full of grace, spread wide|śrīmat · ātata",
+   "भुवि|on earth; गृणन्ति|who tell|gṛṇanti; ते|they; भूरिदा|are the great givers|bhūri · dā; जनाः|people"],
+  "The nectar of your stories is life to the suffering; poets praise it; it removes sin; it blesses all who hear it; it is full of grace and spread everywhere. Those on earth who tell it are the most generous of all.",
+  "உன் கதை அமுதம் துன்புறுவோருக்கு உயிர்; கவிகளால் போற்றப்படுவது; பாவம் போக்குவது; கேட்பதற்கே மங்களமானது; அருள் நிறைந்து எங்கும் பரவியது. அதைப் பூமியில் சொல்பவர்களே பெரும் வள்ளல்கள்."),
+ v(10, "Your laughter, your loving glances, your play, the secret words that touched our hearts — remembering them, trickster, troubles our minds.",
+  "Second syllables: pra-<b>ha</b> · vi-<b>ha</b> · ra-<b>ha</b> · ku-<b>ha</b>. <b>kuhaka</b> — “trickster”, said with love.",
+  ["प्रहसितं|your laughter|prahasita; प्रिय|O dear one; प्रेमवीक्षणं|your loving glances|prema · vīkṣaṇa",
+   "विहरणं|your play|viharaṇa; च|and; ते|your; ध्यानमङ्गलम्|auspicious to meditate on|dhyāna · maṅgala",
+   "रहसि|in secret; संविदो|the talks|saṃvid; या|which; हृदिस्पृशः|touch the heart|hṛdi · spṛś",
+   "कुहक|O trickster; नो|our; मनः|minds; क्षोभयन्ति|stir up; हि|indeed"],
+  "O dear one, your laughter, your loving glances, your play so blissful to remember, and the secret talks that touched our hearts — O trickster, they stir our minds.",
+  "அன்பனே, உன் சிரிப்பும், அன்புப் பார்வையும், தியானிக்கவே மங்களமான உன் விளையாட்டும், இதயத்தைத் தொடும் ரகசியப் பேச்சுகளும் — கள்வனே, எங்கள் மனத்தைக் கலக்குகின்றன."),
+ v(11, "When you leave Vraja to herd the cows, we worry that stones and grass will hurt your lotus-soft feet.",
+  "Second syllables: ca-<b>la</b> · na-<b>li</b> · śi-<b>la</b> · ka-<b>li</b>. <b>śila-tṛṇāṅkuraiḥ</b> — sharp stones and grass shoots.",
+  ["चलसि|you go; यद्व्रजाच्चारयन्पशून्|when, from Vraja, grazing the cows|yat · vrajāt · cārayan · paśūn",
+   "नलिनसुन्दरं|lovely as a lotus|nalina · sundara; नाथ|O Lord; ते|your; पदम्|feet",
+   "शिलतृणाङ्कुरैः|by stones and grass shoots|śila · tṛṇa · aṅkura; सीदतीति|will suffer, thinking|sīdati · iti; नः|our",
+   "कलिलतां|distress|kalilatā; मनः|mind; कान्त|O beloved; गच्छति|goes to"],
+  "O Lord, when you leave Vraja to graze the cows, our minds are troubled, beloved, thinking that your feet, lovely as lotuses, will be hurt by stones and grass shoots.",
+  "நாதா, பசுக்களை மேய்க்க நீ விரஜத்தை விட்டுச் செல்லும்போது, தாமரை போன்ற உன் பாதங்கள் கற்களாலும் புல் முனைகளாலும் வருந்துமே என்று, அன்பனே, எங்கள் மனம் கலங்குகிறது."),
+ v(12, "At day's end you come home, your lotus face framed by dark curls and dusted by the cows — and again and again you stir love in our hearts.",
+  "Second syllables: di-<b>na</b> · va-<b>na</b> · gha-<b>na</b> · ma-<b>na</b>. <b>ghana-rajasvalam</b> — thick with dust from the returning herd.",
+  ["दिनपरिक्षये|at the close of day|dina · parikṣaya; नीलकुन्तलैर्|with dark curls|nīla · kuntala",
+   "वनरुहाननं|your lotus face|vanaruha · ānana; बिभ्रदावृतम्|bearing it, covered|bibhrat · āvṛta",
+   "घनरजस्वलं|thick with dust|ghana · rajasvala; दर्शयन्मुहुर्|showing again and again|darśayan · muhuḥ",
+   "मनसि|in the mind; नः|our; स्मरं|love|smara; वीर|O hero; यच्छसि|you give"],
+  "At the close of day, showing us again and again your lotus face framed by dark curls and thick with the dust of the herd, O hero, you awaken love in our hearts.",
+  "பகல் முடியும் வேளையில், கருங்குழல் சூழ்ந்து, பசுக்களின் புழுதி படிந்த உன் தாமரை முகத்தை மீண்டும் மீண்டும் காட்டி, வீரனே, எங்கள் மனத்தில் காதலை எழுப்புகிறாய்."),
+ v(13, "Your lotus feet grant every wish, are worshipped by Brahmā, adorn the earth, are our refuge in danger — place them on us and end our pain.",
+  "Second syllables: pra-<b>ṇa</b> · dha-<b>ra</b> · ca-<b>ra</b> · ra-<b>ma</b>. <b>dhyeyam āpadi</b> — the one to think of in trouble.",
+  ["प्रणतकामदं|which grant the wishes of those who bow|praṇata · kāmada; पद्मजार्चितं|worshipped by the lotus-born Brahmā|padmaja · arcita",
+   "धरणिमण्डनं|the ornament of the earth|dharaṇi · maṇḍana; ध्येयमापदि|to be meditated on in danger|dhyeyam · āpadi",
+   "चरणपङ्कजं|lotus feet|caraṇa · paṅkaja; शन्तमं|most soothing|śantama; च|and; ते|your",
+   "रमण|O lover|ramaṇa; नः|our; स्तनेष्वर्पयाधिहन्|place on our breasts, O remover of pain|staneṣu · arpaya · ādhi · han"],
+  "Your lotus feet grant the wishes of those who bow, are worshipped by Brahmā, adorn the earth, and are the refuge to think of in danger. O lover, O remover of pain, place those most soothing feet on our hearts.",
+  "வணங்குவோர் விருப்பம் தருபவையும், பிரம்மாவால் பூஜிக்கப்பட்டவையும், பூமிக்கு அணிகலனும், ஆபத்தில் தியானிக்க வேண்டியவையுமான உன் இனிய திருவடித் தாமரைகளை, அன்பனே, துயர் போக்குபவனே, எங்கள் மார்பில் வை."),
+ v(14, "Give us, hero, the nectar of your lips — which increases joy, ends sorrow, is kissed by your singing flute, and makes us forget all else.",
+  "Second syllables: su-<b>ra</b> · sva-<b>ri</b> · i-<b>ta</b> · vi-<b>ta</b>. <b>svarita-veṇu</b> — the flute that sings.",
+  ["सुरतवर्धनं|which increases love|surata · vardhana; शोकनाशनं|which destroys sorrow|śoka · nāśana",
+   "स्वरितवेणुना|by the sounding flute|svarita · veṇu; सुष्ठु|fully|suṣṭhu; चुम्बितम्|kissed|cumbita",
+   "इतररागविस्मारणं|which makes one forget other attachments|itara · rāga · vismāraṇa; नृणां|of people",
+   "वितर|give; वीर|O hero; नस्तेऽधरामृतम्|to us your nectar of lips|naḥ · te · adhara · amṛta"],
+  "O hero, give us the nectar of your lips — which increases love, destroys sorrow, is fully kissed by your singing flute, and makes people forget every other attachment.",
+  "வீரனே, அன்பை வளர்ப்பதும், சோகத்தை அழிப்பதும், இசைக்கும் குழலால் நன்கு முத்தமிடப்பட்டதும், மனிதர்களுக்கு மற்ற பற்றுகளை மறக்கச் செய்வதுமான உன் இதழ் அமுதத்தை எங்களுக்குக் கொடு."),
+ v(15, "When you go to the forest by day, a moment without you is an age; seeing your face, we curse Brahmā for giving our eyes eyelids that blink.",
+  "Second syllables: a-<b>ṭa</b> · tru-<b>ṭi</b> · ku-<b>ṭi</b> · ja-<b>ḍa</b>. <b>truṭir yugāyate</b> — a split second feels like an age. This quarter's second syllable is long, as in her text.",
+  ["अटति|roam|aṭati; यद्भवानह्नि|when you, by day|yat · bhavān · ahni; काननं|in the forest",
+   "त्रुटिर्युगायते|a moment becomes an age|truṭiḥ · yugāyate; त्वामपश्यताम्|for those who do not see you|tvām · apaśyatām",
+   "कुटिलकुन्तलं|with curling locks|kuṭila · kuntala; श्रीमुखं|beautiful face|śrī · mukha; च|and; ते|your",
+   "जड|foolish; उदीक्षतां|of those who gaze|udīkṣatām; पक्ष्मकृद्दृशाम्|he who made eyelids for the eyes|pakṣma · kṛt · dṛś"],
+  "When you roam the forest by day, a moment becomes an age for us who cannot see you. And when we gaze at your beautiful face framed by curling locks, foolish is the one who made eyelids for our eyes!",
+  "பகலில் நீ காட்டில் திரியும்போது, உன்னைக் காணாத எங்களுக்கு ஒரு கணம் ஒரு யுகமாகிறது. சுருண்ட குழலுடைய உன் அழகிய முகத்தைப் பார்க்கும்போது, கண்களுக்கு இமைகளைப் படைத்தவன் அறிவிலி!",
+  {irreg:true}),
+ v(16, "We left husbands, children, family and brothers and came to you, drawn by your song. Who would abandon women at night, you cheat?",
+  "Second syllables: pa-<b>ti</b> · a-<b>ti</b> · ga-<b>ti</b> · ki-<b>ta</b>. <b>kitava</b> — “cheat!”, a lover's reproach.",
+  ["पतिसुतान्वयभ्रातृबान्धवान्|husbands, sons, family, brothers and relatives|pati · suta · anvaya · bhrātṛ · bāndhava",
+   "अतिविलङ्घ्य|leaving behind completely|ativilaṅghya; तेऽन्त्यच्युतागताः|we have come to you, O Acyuta|te · anti · acyuta · āgatāḥ",
+   "गतिविदस्तवोद्गीतमोहिताः|you who know why we came, charmed by your song|gati · vidaḥ · tava · udgīta · mohitāḥ",
+   "कितव|O cheat|kitava; योषितः|women; कस्त्यजेन्निशि|who would abandon at night|kaḥ · tyajet · niśi"],
+  "Leaving behind husbands, sons, family, brothers and relatives, we have come to you, O Acyuta, charmed by your song — you know why. O cheat, who would abandon women in the night?",
+  "கணவர், மக்கள், குலம், சகோதரர், உறவினர் எல்லோரையும் விட்டு, உன் இசையில் மயங்கி, அச்சுதா, உன்னிடம் வந்தோம் — நாங்கள் வந்ததன் காரணம் உனக்குத் தெரியும். வஞ்சகனே, இரவில் பெண்களை யார் கைவிடுவார்?"),
+ v(17, "Remembering your secret words, your smiling face, your loving looks and your broad chest where Lakṣmī lives, our minds long for you and faint.",
+  "Second syllables: ra-<b>ha</b> · pra-<b>ha</b> · bṛ-<b>ha</b> · mu-<b>hu</b>. <b>śriyaḥ dhāma</b> — his chest is Lakṣmī's home.",
+  ["रहसि|in secret; संविदं|your talk|saṃvid; हृच्छयोदयं|which awakens love|hṛcchaya · udaya",
+   "प्रहसिताननं|your smiling face|prahasita · ānana; प्रेमवीक्षणम्|your loving glance|prema · vīkṣaṇa",
+   "बृहदुरः|broad chest|bṛhat · uras; श्रियो|of Lakṣmī|śrī; वीक्ष्य|seeing; धाम|home; ते|your",
+   "मुहुरतिस्पृहा|again and again, full of longing|muhuḥ · ati · spṛhā; मुह्यते|faints; मनः|the mind"],
+  "Having seen your secret talk that awakens love, your smiling face, your loving glance, and your broad chest, the home of Lakṣmī, our minds, full of longing, faint again and again.",
+  "காதலைத் தூண்டும் உன் ரகசியப் பேச்சையும், புன்னகை முகத்தையும், அன்புப் பார்வையையும், லக்ஷ்மியின் இருப்பிடமான உன் விரிந்த மார்பையும் கண்டு, ஏக்கம் நிறைந்த எங்கள் மனம் மீண்டும் மீண்டும் மயங்குகிறது."),
+ v(18, "Your coming removes the sorrow of Vraja's people and blesses the world. Give us a little of the medicine that heals the hearts of your own.",
+  "Second syllables: vra-<b>ja</b> · vṛ-<b>ji</b> · tya-<b>ja</b> · sva-<b>ja</b>. <b>sva-jana-hṛd-rujām</b> — the heart-ache of your own people.",
+  ["व्रजवनौकसां|for the forest-dwellers of Vraja|vraja · vana · okas; व्यक्तिरङ्ग|your appearance, dear one|vyaktiḥ · aṅga; ते|your",
+   "वृजिनहन्त्र्यलं|fully removes sorrow|vṛjina · hantrī · alam; विश्वमङ्गलम्|is a blessing for the world|viśva · maṅgala",
+   "त्यज|give up (share); मनाक्च|a little, and|manāk · ca; नस्त्वत्स्पृहात्मनां|to us whose hearts long for you|naḥ · tvat · spṛhā · ātman",
+   "स्वजनहृद्रुजां|of the heart-ache of your own people|sva · jana · hṛd · ruj; यन्निषूदनम्|that which destroys|yat · niṣūdana"],
+  "Dear one, your appearance fully removes the sorrow of Vraja's forest-dwellers and blesses the whole world. Give a little to us, whose hearts long for you, of that which heals the heart-ache of your own people.",
+  "அன்பனே, உன் தோற்றம் விரஜ வனவாசிகளின் துயரை முழுவதும் போக்குகிறது; உலகுக்கே மங்களம். உன்னை ஏங்கும் எங்களுக்கு, உன்னவர்களின் இதய நோயைத் தீர்க்கும் அந்த மருந்தைக் கொஞ்சம் கொடு."),
+ v(19, "Your feet are so tender we place them on our breasts gently, afraid; now you walk the forest on them — are they not hurt by stones? Our minds reel, for our lives are yours.",
+  "The song ends in a new metre, vasantatilakā. <b>bhavad-āyuṣāṃ naḥ</b> — “we whose life is you”.",
+  ["यत्ते|that your|yat · te; सुजातचरणाम्बुरुहं|tender lotus feet|sujāta · caraṇa · amburuha; स्तनेषु|on our breasts",
+   "भीताः|afraid; शनैः|gently; प्रिय|O dear one; दधीमहि|we place|dadhīmahi; कर्कशेषु|on (our) hard (breasts)|karkaśa",
+   "तेनाटवीमटसि|with them you roam the forest|tena · aṭavīm · aṭasi; तद्व्यथते|they are pained|tat · vyathate; न|not; किंस्वित्|we wonder|kiṃsvit",
+   "कूर्पादिभिर्भ्रमति|by pebbles and such — reels|kūrpa · ādibhiḥ · bhramati; धीर्भवदायुषां|the mind of us whose life is you|dhīḥ · bhavat · āyuṣām; नः|our"],
+  "O dear one, your tender lotus feet we place gently on our breasts, afraid they are too hard. With those feet you roam the forest — are they not hurt by pebbles? Our minds reel, for you are our very life.",
+  "அன்பனே, உன் மென்மையான திருவடித் தாமரைகளைக் கடினமான எங்கள் மார்பில் அச்சத்துடன் மெதுவாக வைக்கிறோம். அவற்றால் நீ காட்டில் திரிகிறாய் — கூழாங்கற்களால் அவை வருந்தாதோ? உன்னையே உயிராகக் கொண்ட எங்கள் மனம் சுழல்கிறது.",
+  VT)
+];
+const ICONS = [
+  {t:"Autumn lotus", w:"शरदुदाशये", v:"v2", d:"his eyes", svg:'<path d="M17 28c-6 0-11-4-11-9 4 0 8 2 11 6 3-4 7-6 11-6 0 5-5 9-11 9zM17 25c-3-4-3-10 0-16 3 6 3 12 0 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'},
+  {t:"Serpent's hoods", w:"फणिफणार्पितं", v:"v7", d:"the dance on Kāliya", svg:'<path d="M9 28c0-6 4-8 8-8s8-2 8-8-4-8-8-8-6 3-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="9" r="1.3" fill="currentColor"/>'},
+  {t:"Nectar of stories", w:"कथामृतं", v:"v9", d:"life for the suffering", svg:'<path d="M10 6h14l-2 6c3 2 4 5 4 8 0 5-4 8-9 8s-9-3-9-8c0-3 1-6 4-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'},
+  {t:"Cows at dusk", w:"घनरजस्वलं", v:"v12", d:"dust of the returning herd", svg:'<path d="M5 22h18c3 0 5-2 5-5v-3l3-3M8 22v5M20 22v5M5 22c0-4 2-7 6-7h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M26 11l-2-3M30 11l1-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {t:"The flute", w:"स्वरितवेणुना", v:"v14", d:"kissing his lips", svg:'<path d="M4 24L30 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="19.7" r="1" fill="var(--surface)"/><circle cx="17" cy="17" r="1" fill="var(--surface)"/><circle cx="22" cy="14.3" r="1" fill="var(--surface)"/>'},
+  {t:"Blinking eyelids", w:"पक्ष्मकृद्दृशाम्", v:"v15", d:"they hide his face", svg:'<path d="M3 17c4-6 9-9 14-9s10 3 14 9c-4 6-9 9-14 9S7 23 3 17z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17" r="4" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  {t:"Forest pebbles", w:"कूर्पादिभिर्भ्रमति", v:"v19", d:"worry for his feet", svg:'<ellipse cx="10" cy="24" rx="5" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="22" cy="22" rx="6" ry="4" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="17" cy="13" rx="4" ry="3" fill="none" stroke="currentColor" stroke-width="2"/>'}
+];
+return {
+  key:"ggt", titleDv:"गोपीगीतम्", verses:VERSES, icons:ICONS,
+  meter:{name:"Gopī Gītā metre", kind:"gopigita", hook:GG.meterNote,
+    intro:"Verses 1–18 share one lilting 11-syllable pattern: <b>short–short–short–long · short–long–long · short–long–short–long</b>. All four quarters of a verse share their second syllable — a built-in memory aid. Verse 19 changes to <b>vasantatilakā</b>. Two quarters (3.2 and 15.2) break the pattern, as in her text.",
+    quiz:{q:"In verse 15, what do the gopīs complain about?", opts:["That Brahmā gave their eyes eyelids that blink","That the Yamunā is too wide to cross","That the moon is too bright","That their families keep them at home"],
+      why:"<b>jaḍa udīkṣatāṃ pakṣma-kṛd dṛśām</b> — foolish is the one who made eyelids, since every blink hides Kṛṣṇa's face."}},
+  overview({R}){
+    const mk = vi => VERSES[vi].L.map(l => { const w = l.words[0][0]; return R(w); }).join(" · ");
+    document.getElementById("prasa").innerHTML = [0, 8, 9, 12].map(vi => `<div><b>${vi + 1}</b> &nbsp;${mk(vi)}</div>`).join("");
+  }
+};
+})();
+</script>
+<script src="sloka.js"></script>
+</body>
+</html>
