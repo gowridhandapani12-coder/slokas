@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gajendra Stuti</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="sloka.css">
+<script src="auth.js"></script>
+<style>
+.story{display:grid;gap:8px;margin-top:10px}
+.story div{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;align-items:start}
+.story b{display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--surface-2);font-family:var(--f-display)}
+.cry{font-family:var(--f-verse);font-size:1.2rem;color:var(--terra-ink);line-height:1.7;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<template id="overview">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Śrīmad Bhāgavatam 8.3 · Sanskrit · 1 + 28 verses of prayer + 4</p>
+          <div class="ttl" id="heroTitle"></div>
+          <h1>Gajendra Stuti</h1>
+          <p class="lead" style="margin-top:8px">The prayer of Gajendra, king of elephants, caught by a crocodile in a mountain lake. When all his strength was gone he remembered a prayer from his past life and called on the Supreme — and Hari came on Garuḍa to save him.</p>
+        </div>
+        <div class="card ring" id="ringCard"></div>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><span>Prayed by</span><b>Gajendra</b><span>once King Indradyumna, a devotee of Viṣṇu</span></div>
+        <div class="fact"><span>Where</span><b>Bhāgavatam 8.3</b><span>Skandha 8, chapter 3, verses 1–33</span></div>
+        <div class="fact"><span>Told by</span><b>Śuka</b><span>to King Parīkṣit</span></div>
+        <div class="fact"><span>Place</span><b>Trikūṭa mountain</b><span>a lake in the garden of Varuṇa</span></div>
+        <div class="fact"><span>Metres</span><b>Four kinds</b><span>anuṣṭubh, upajāti, vaṃśastha, vasantatilakā</span></div>
+        <div class="fact"><span>Learning from</span><b>Her Skandha 8 PDF</b><span>sanskritdocuments.org, Tamil script</span></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>The shape of the hymn</h2><span class="muted" style="font-size:.85rem">Tap a block to open it</span></div>
+        <div class="gems" id="gems" style="margin-top:14px"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>The story around the prayer</h2>
+          <div class="story">
+            <div><b>1</b><span>Gajendra leads his herd to a lake on Trikūṭa. A crocodile seizes his leg.</span></div>
+            <div><b>2</b><span>They struggle for a thousand years. His family cannot help; his strength fails.</span></div>
+            <div><b>3</b><span>He remembers a prayer learnt in his past life and prays to the Supreme, not to any one god (verses 2–29).</span></div>
+            <div><b>4</b><span>The gods hold back, but Hari, who is all of them, comes on Garuḍa (30–31).</span></div>
+            <div><b>5</b><span>Gajendra lifts a lotus and cries “Nārāyaṇa!” (32). Hari cuts open the crocodile's mouth with his discus and frees him (33).</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>The cry</h2>
+          <p class="muted" style="margin:6px 0 12px">Verse 32, the moment Hari appears:</p>
+          <div class="cry" id="cry"></div>
+          <p style="margin-top:8px">“O Nārāyaṇa, teacher of all, O Lord — salutations to you!” Deśika's <b>Ashtabhuja Ashtakam</b>, also in her library, begins with this rescue: <i>gajendra-rakṣā-tvaritam</i>.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Remember the openings</h2>
+        <p class="muted" style="margin:6px 0 14px">The first sound of each verse, in order.</p>
+        <div class="mn" id="openings"></div>
+        <div class="tip" style="margin-top:14px">Verse 26 says <b>viśva</b> (“all”) five times: viśva-sṛjaṃ · viśvam · aviśvaṃ · viśva-vedasam · viśvātmānam. Verse 27 says <b>yoga</b> four times.</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>Pictures in the hymn</h2><span class="muted" style="font-size:.85rem">Tap one to see the word in its verse</span></div>
+        <div class="icons" id="icons" style="margin-top:14px"></div>
+      </div>
+</template>
+<script>
+const SLOKA = (() => {
+// "dv|meaning|breakdown; dv|meaning; …" → [[dv, meaning, breakdown], …]. A ";" inside a meaning stays with it.
+const W = s => s.split(";").reduce((a, x) => { if (!x.includes("|")) { a[a.length - 1][1] += ";" + x; return a; } a.push(x.split("|").map(y => y.trim())); return a; }, []).map(([dv, g, b]) => [dv, g, b || g]);
+const M = {
+  anu: {meter:"anushtubh"},
+  uj:  {meter:"upajati", pat:"xGLGGLLGLGx", meterNote:"Upajāti: 11 syllables a quarter (indravajrā / upendravajrā)."},
+  vs:  {meter:"vamsastha", pat:"xGLGGLLGLGLx", meterNote:"Vaṃśastha / indravaṃśā: 12 syllables a quarter."},
+  mix: {meter:"upajati-mixed", meterNote:"An upajāti that mixes quarters of 11 and 12 syllables, so it is not pattern-checked."},
+  vt:  {meter:"vasantatilaka", pat:"GGLGLLLGLLGLGx", meterNote:"Vasantatilakā: 14 syllables a quarter — long–long–short–long, short–short–short–long…"}
+};
+const P1 = "Gajendra prepares", P2 = "The prayer", P3 = "Hari comes";
+const v = (n, m, part, hook, tip, q, en, ta, extra) => Object.assign({id:"v" + n, n:String(n), label:"Verse " + n, part, hook, tip, lines:q.map(W), en, ta}, M[m], extra || {});
+const VERSES = [
+ v(1, "anu", P1, "Resolved in his mind, Gajendra fixed his heart and chanted the supreme prayer he had learnt in a past life.",
+  "Śuka speaks. <b>prāg-janmani anuśikṣitam</b> — “learnt in a former birth”: as King Indradyumna he had been a devotee.",
+  ["एवं|thus; व्यवसितो|resolved|vyavasita; बुद्ध्या|in his mind|buddhi; समाधाय|having fixed|samādhāya; मनो|the mind|manas; हृदि|in the heart|hṛd",
+   "जजाप|he chanted|jap; परमं|the supreme; जाप्यं|prayer to be chanted|jāpya; प्राग्जन्मन्यनुशिक्षितम्|learnt in a former birth|prāk · janmani · anuśikṣita"],
+  "Having resolved thus in his mind, he fixed his mind in his heart and chanted the supreme prayer, which he had learnt in a former birth.",
+  "இவ்வாறு புத்தியால் உறுதி கொண்டு, மனத்தை இதயத்தில் நிலைநிறுத்தி, முற்பிறவியில் கற்ற உயர்ந்த ஜபத்தை அவன் ஜபித்தான்.",
+  {kind:"dhyana", short:"Verse 1"}),
+ v(2, "anu", P2, "Om, salutations to the Lord, through whom all this has consciousness — the first seed, the Supreme. We meditate on him.",
+  "Gajendra begins with <b>oṃ namo bhagavate</b>. The <b>oṃ</b> is said before the verse, so the first quarter has 9 syllables.",
+  ["ओं|Om; नमो|salutations|namaḥ; भगवते|to the Lord|bhagavat; तस्मै|to him; यत|from whom|yataḥ; एतच्चिदात्मकम्|all this is conscious|etat · cit · ātmaka",
+   "पुरुषायादिबीजाय|to the Person, the first seed|puruṣa · ādi · bīja; परेशायाभिधीमहि|to the Supreme Lord — we meditate|para · īśa · abhidhīmahi"],
+  "Om, salutations to that Lord, by whom all this is made conscious. We meditate on him, the Person, the first seed, the Supreme Lord.",
+  "ஓம். எவரால் இவை அனைத்தும் சைதன்யம் பெறுகின்றனவோ, அந்த பகவானுக்கு நமஸ்காரம். ஆதி வித்தான புருஷனும் பரமேசனுமான அவனை தியானிக்கிறோம்.",
+  {irreg:true}),
+ v(3, "anu", P2, "In whom, from whom, by whom this world is — who is this world himself, and beyond all — to that Self-born one I surrender.",
+  "Four little words: <b>yasmin</b> (in whom) · <b>yataḥ</b> (from whom) · <b>yena</b> (by whom) · <b>yaḥ</b> (who is it).",
+  ["यस्मिन्निदं|in whom this (is)|yasmin · idam; यतश्चेदं|and from whom this|yataḥ · ca · idam; येनेदं|by whom this|yena · idam; य|who; इदं|this; स्वयम्|himself",
+   "योऽस्मात्परस्माच्च|who is beyond this and beyond the beyond|yaḥ · asmāt · parasmāt · ca; परस्तं|beyond — him|paraḥ · tam; प्रपद्ये|I surrender to; स्वयम्भुवम्|the Self-born|svayambhū"],
+  "In whom this world rests, from whom it comes, by whom it exists, who himself is this world, and who is beyond it and beyond its cause — to that Self-born one I surrender.",
+  "எவனில் இவ்வுலகம் உள்ளதோ, எவனிடமிருந்து இது தோன்றியதோ, எவனால் இது இயங்குகிறதோ, எவனே இதுவாக இருக்கிறானோ, இதற்கும் அப்பாற்பட்டவனோ — அந்த சுயம்புவைச் சரணடைகிறேன்."),
+ v(4, "vs", P2, "He sees this world, placed in himself by his māyā, appear and vanish, unaffected. May that root of himself, beyond the highest, protect me.",
+  "<b>kvacid vibhātaṃ kva ca tat tirohitam</b> — “sometimes shining forth, sometimes hidden”: creation and dissolution. Ends <b>avatu mām</b>, “may he protect me”.",
+  ["यः|who; स्वात्मनीदं|this, in himself|sva · ātmani · idam; निजमाययार्पितं|placed by his own māyā|nija · māyayā · arpita",
+   "क्वचिद्विभातं|sometimes shining forth|kvacit · vibhāta; क्व|sometimes; च|and; तत्तिरोहितम्|that, hidden|tat · tirohita",
+   "अविद्धदृक्साक्ष्युभयं|the witness with unclouded sight, both|aviddha-dṛk · sākṣī · ubhaya; तदीक्षते|sees that|tat · īkṣate",
+   "स|he; आत्ममूलोऽवतु|his own root — may he protect|ātma-mūla · avatu; मां|me; परात्परः|higher than the highest|parāt · para"],
+  "He who, with unclouded sight, witnesses both — this world placed in himself by his own māyā, now shining forth, now hidden — may he, his own root, higher than the highest, protect me.",
+  "தன் மாயையால் தன்னுள் வைக்கப்பட்ட இவ்வுலகம் சில சமயம் தோன்றுவதையும் சில சமயம் மறைவதையும், மறைபடாத பார்வையுடைய சாட்சியாகக் காண்பவன் — தானே தனக்கு மூலமான, உயர்ந்தவற்றிலும் உயர்ந்த அவன் என்னைக் காக்கட்டும்."),
+ v(5, "mix", P2, "When all worlds and their rulers are dissolved, deep darkness remains — and he shines beyond it.",
+  "<b>tamaḥ … gahanaṃ gabhīram</b> — “darkness, dense and deep”. <b>yas tasya pāre abhivirājate</b>: he shines on the far side of it.",
+  ["कालेन|in time; पञ्चत्वमितेषु|when they have gone back to the five elements|pañcatva · iteṣu; कृत्स्नशो|completely|kṛtsnaśaḥ",
+   "लोकेषु|the worlds; पालेषु|their guardians|pāla; च|and; सर्वहेतुषु|all causes|sarva · hetu",
+   "तमस्तदासीद्गहनं|then there was darkness, dense|tamaḥ · tadā · āsīt · gahana; गभीरं|deep|gabhīra",
+   "यस्तस्य|who, of it|yaḥ · tasya; पारेऽभिविराजते|shines on the far side|pāre · abhivirājate; विभुः|the all-pervading|vibhu"],
+  "When in time the worlds, their guardians and all causes have wholly returned to the elements, there is only dense, deep darkness. The all-pervading one who shines beyond it — (may he protect me).",
+  "காலத்தால் உலகங்களும் அவற்றின் காவலர்களும் எல்லாக் காரணங்களும் முழுமையாக ஐம்பூதங்களில் ஒடுங்கியபோது அடர்ந்த ஆழ்ந்த இருளே இருந்தது; அதற்கு அப்பால் ஒளிர்பவன் அந்த விபு."),
+ v(6, "vs", P2, "Not even the gods and sages know his state; who else could? Like an actor in many roles, his ways are hard to follow. May he protect me.",
+  "<b>yathā naṭasya ākṛtibhiḥ viceṣṭataḥ</b> — like an actor moving in many costumes: we see the roles, not the actor.",
+  ["न|not; यस्य|whose; देवा|the gods; ऋषयः|the sages; पदं|state; विदुर्|know|viduḥ",
+   "जन्तुः|a creature; पुनः|then; कोऽर्हति|who could|kaḥ · arhati; गन्तुमीरितुम्|reach or describe|gantum · īritum",
+   "यथा|like; नटस्याकृतिभिर्विचेष्टतो|of an actor moving in many forms|naṭa · ākṛtibhiḥ · viceṣṭataḥ",
+   "दुरत्ययानुक्रमणः|whose course is hard to trace|duratyaya · anukramaṇa; स|he; मावतु|may he protect me|mā · avatu"],
+  "Even the gods and sages do not know his state; how then could any creature reach or describe it? Like an actor moving in many roles, his course is hard to follow. May he protect me.",
+  "தேவர்களும் ரிஷிகளும் அவன் நிலையை அறியார்; பின் எந்த உயிர் அதை அடையவோ சொல்லவோ இயலும்? பல வேடங்களில் நடிக்கும் நடிகனைப் போல் அவன் வழிகள் அறிவதற்கரியவை. அவன் என்னைக் காக்கட்டும்."),
+ v(7, "vs", P2, "Free of attachments, sages who long to see his feet live in the forest under vows, friends to all. He is my refuge.",
+  "<b>bhūtātma-bhūtāḥ suhṛdaḥ</b> — sages who see themselves in all beings and are friends to all. Ends <b>sa me gatiḥ</b>, “he is my refuge”.",
+  ["दिदृक्षवो|wishing to see|didṛkṣu; यस्य|whose; पदं|feet (state); सुमङ्गलं|all-auspicious|su · maṅgala",
+   "विमुक्तसङ्गा|free from attachments|vimukta · saṅga; मुनयः|sages|muni; सुसाधवः|very good people|su · sādhu",
+   "चरन्त्यलोकव्रतमव्रणं|keep the vow beyond the world, flawless|caranti · aloka · vrata · avraṇa; वने|in the forest|vana",
+   "भूतात्मभूताः|one with all beings|bhūta · ātma-bhūta; सुहृदः|friends; स|he; मे|my; गतिः|refuge"],
+  "Wishing to see his all-auspicious feet, sages free from attachment, truly good, one with all beings and friends to all, keep a flawless, otherworldly vow in the forest. He is my refuge.",
+  "அவனுடைய மங்களமான திருவடியைக் காண விரும்பி, பற்றற்ற நல்ல முனிவர்கள், எல்லா உயிர்களையும் தம்மைப் போல் கருதி நண்பர்களாக, காட்டில் குறையற்ற விரதத்தை மேற்கொள்கின்றனர். அவனே என் புகல்."),
+ v(8, "vs", P2, "He has no birth or deeds, no name or form, no good or bad qualities — yet for the world's creation and end he takes them on by his own māyā.",
+  "Four things he does not have: <b>janma</b> (birth) · <b>karma</b> (deeds) · <b>nāma-rūpa</b> (name and form) · <b>guṇa-doṣa</b> (qualities, faults). <b>tathāpi</b> — “and yet”.",
+  ["न|not; विद्यते|is there|vidyate; यस्य|whose; च|and; जन्म|birth; कर्म|deeds; वा|or",
+   "न|not; नामरूपे|name and form|nāma · rūpa; गुणदोष|qualities or faults|guṇa · doṣa; एव|indeed; वा|or",
+   "तथापि|and yet; लोकाप्ययसम्भवाय|for the end and the birth of the worlds|loka · apyaya · sambhava; यः|who",
+   "स्वमायया|by his own māyā|sva · māyā; तान्यनुकालमृच्छति|takes them on from time to time|tāni · anukālam · ṛcchati"],
+  "He has no birth, no deeds, no name or form, no qualities or faults; yet for the creation and dissolution of the worlds he takes these on, time after time, by his own māyā.",
+  "அவனுக்குப் பிறப்பும் செயலும் இல்லை; பெயரும் வடிவமும் குணமும் குற்றமும் இல்லை. இருந்தும் உலகங்களின் தோற்றத்துக்கும் ஒடுக்கத்துக்கும் தன் மாயையால் காலந்தோறும் அவற்றை ஏற்கிறான்."),
+ v(9, "anu", P2, "Salutations to the Supreme, the Brahman of endless power, formless yet of many forms, whose deeds are wonderful.",
+  "From here the prayer becomes a garland of <b>namaḥ</b> — salutations — to his many aspects (verses 9–16).",
+  ["तस्मै|to him; नमः|salutations; परेशाय|to the Supreme Lord|para · īśa; ब्रह्मणेऽनन्तशक्तये|to Brahman, of endless power|brahman · ananta · śakti",
+   "अरूपायोरुरूपाय|to the formless one of vast form|arūpa · uru · rūpa; नम|salutations; आश्चर्यकर्मणे|to him of wonderful deeds|āścarya · karman"],
+  "Salutations to him, the Supreme Lord, Brahman of endless power; to him who is formless and of vast form; salutations to him whose deeds are wonderful.",
+  "பரமேசனும், எல்லையற்ற சக்தியுடைய பிரம்மமும், உருவற்றவனும் பேருருவனும், அற்புதச் செயல்களுடையவனுமான அவனுக்கு நமஸ்காரம்."),
+ v(10, "anu", P2, "Salutations to the self-lit lamp, the witness, the Supreme Self — far beyond words, mind and thought.",
+  "<b>ātma-pradīpa</b> — a lamp that lights itself. <b>girāṃ vidūra</b> — far from words.",
+  ["नम|salutations; आत्मप्रदीपाय|to the self-luminous lamp|ātma · pradīpa; साक्षिणे|to the witness|sākṣin; परमात्मने|to the Supreme Self|parama · ātman",
+   "नमो|salutations; गिरां|of words|gir; विदूराय|to him far beyond|vidūra; मनसश्चेतसामपि|and of mind and thought too|manasaḥ · cetasām · api"],
+  "Salutations to the self-luminous lamp, the witness, the Supreme Self; salutations to him who is far beyond words, mind and thought.",
+  "தானே ஒளிரும் தீபமும், சாட்சியும், பரமாத்மாவுமானவனுக்கு நமஸ்காரம். சொல்லுக்கும் மனத்துக்கும் சித்தத்துக்கும் எட்டாதவனுக்கு நமஸ்காரம்."),
+ v(11, "anu", P2, "Salutations to the Lord of liberation, reached by the wise through purity and desireless action, who is the bliss of nirvāṇa.",
+  "<b>kaivalya-nātha</b> — Lord of liberation. <b>nirvāṇa-sukha-saṃvid</b> — the very awareness of the bliss of release.",
+  ["सत्त्वेन|by purity|sattva; प्रतिलभ्याय|to him who is reached|pratilabhya; नैष्कर्म्येण|by desireless action|naiṣkarmya; विपश्चिता|by the wise|vipaścit",
+   "नमः|salutations; कैवल्यनाथाय|to the Lord of liberation|kaivalya · nātha; निर्वाणसुखसंविदे|to the awareness of the bliss of release|nirvāṇa · sukha · saṃvid"],
+  "Salutations to the Lord of liberation, who is reached by the wise through purity and desireless action, and who is the awareness of the bliss of release.",
+  "ஞானிகளால் சத்துவத்தாலும் நிஷ்காம கர்மத்தாலும் அடையப்படுபவனும், கைவல்ய நாதனும், நிர்வாண சுகத்தின் உணர்வுமானவனுக்கு நமஸ்காரம்."),
+ v(12, "anu", P2, "Salutations to him who seems calm, fierce and dull through the guṇas — yet is beyond distinctions, the same to all, pure knowledge.",
+  "Three faces through the guṇas: <b>śānta</b> (calm — sattva) · <b>ghora</b> (fierce — rajas) · <b>mūḍha</b> (dull — tamas). Yet he is <b>nirviśeṣa</b>, without distinctions.",
+  ["नमः|salutations; शान्ताय|to the calm|śānta; घोराय|to the fierce|ghora; मूढाय|to the dull|mūḍha; गुणधर्मिणे|appearing with the guṇas|guṇa · dharmin",
+   "निर्विशेषाय|to him without distinctions|nirviśeṣa; साम्याय|to the same to all|sāmya; नमो|salutations; ज्ञानघनाय|to pure knowledge|jñāna · ghana; च|and"],
+  "Salutations to him who appears calm, fierce and dull through the guṇas; to him who is without distinctions and the same to all; salutations to him who is pure knowledge.",
+  "குணங்களால் சாந்தனாகவும் கோரனாகவும் மூடனாகவும் தோன்றுபவனும், வேறுபாடற்றவனும், எல்லோரிடமும் சமமானவனும், ஞானமே வடிவானவனுமான உனக்கு நமஸ்காரம்."),
+ v(13, "anu", P2, "Salutations to you, knower of every body, overseer and witness of all, the root of the self and of nature.",
+  "<b>kṣetra-jña</b> — the knower of the field (the body), a word from the Gītā (ch. 13).",
+  ["क्षेत्रज्ञाय|to the knower of the field|kṣetra · jña; नमस्तुभ्यं|salutations to you|namaḥ · tubhyam; सर्वाध्यक्षाय|to the overseer of all|sarva · adhyakṣa; साक्षिणे|to the witness",
+   "पुरुषायात्ममूलाय|to the Person, root of the self|puruṣa · ātma · mūla; मूलप्रकृतये|to the root of nature|mūla · prakṛti; नमः|salutations"],
+  "Salutations to you, the knower of the field, the overseer and witness of all; to the Person who is the root of the self and the root of nature, salutations.",
+  "க்ஷேத்ரஜ்ஞனும், எல்லாவற்றையும் மேற்பார்ப்பவனும் சாட்சியுமான உனக்கு நமஸ்காரம். ஆத்மாவுக்கு மூலமான புருஷனும் மூலப் பிரக்ருதியுமானவனுக்கு நமஸ்காரம்."),
+ v(14, "anu", P2, "Salutations to the seer of all the senses, the cause of all knowing, glimpsed through the unreal as its shadow, the reality that shines.",
+  "<b>asatā chāyayā uktāya</b> — known through the unreal world as through a shadow; <b>sad-ābhāsa</b> — the real, shining through it.",
+  ["सर्वेन्द्रियगुणद्रष्ट्रे|to the seer of all the senses and their objects|sarva · indriya · guṇa · draṣṭṛ; सर्वप्रत्ययहेतवे|to the cause of all knowing|sarva · pratyaya · hetu",
+   "असताच्छाययोक्ताय|to him spoken of through the unreal, as a shadow|asatā · chāyayā · ukta; सदाभासाय|to the real that shines|sat · ābhāsa; ते|to you; नमः|salutations"],
+  "Salutations to you, the seer of all the senses and their objects, the cause of all knowing, known through the unreal world as through a shadow — the real that shines through it.",
+  "எல்லாப் புலன்களையும் அவற்றின் விஷயங்களையும் காண்பவனும், எல்லா அறிவுக்கும் காரணமும், நிழல் போன்ற அசத்தான உலகத்தால் சுட்டப்படுபவனும், சத்தாக ஒளிர்பவனுமான உனக்கு நமஸ்காரம்."),
+ v(15, "uj", P2, "Salutations again and again to the cause of all, himself uncaused, the wondrous cause; the ocean of all scripture, the refuge and the goal.",
+  "<b>niṣkāraṇāya adbhuta-kāraṇāya</b> — he has no cause, yet is the wonderful cause of all. Four quarters, four <b>-āya</b> endings.",
+  ["नमो|salutations; नमस्तेऽखिलकारणाय|salutations to you, cause of all|namaḥ · te · akhila · kāraṇa",
+   "निष्कारणायाद्भुतकारणाय|uncaused, the wonderful cause|niṣkāraṇa · adbhuta · kāraṇa",
+   "सर्वागमाम्नायमहार्णवाय|great ocean of all scriptures and traditions|sarva · āgama · āmnāya · mahā · arṇava",
+   "नमोऽपवर्गाय|salutations to liberation itself|namaḥ · apavarga; परायणाय|the final refuge|parāyaṇa"],
+  "Salutations, salutations to you, the cause of all, yourself uncaused, the wonderful cause; the great ocean of all scriptures and traditions; salutations to you who are liberation and the final refuge.",
+  "எல்லாவற்றுக்கும் காரணமும், காரணமற்றவனும், அற்புதக் காரணமும், எல்லா ஆகமங்களுக்கும் வேதங்களுக்கும் பெருங்கடலும், மோக்ஷமும் இறுதிப் புகலுமான உனக்கு நமஸ்காரம், நமஸ்காரம்."),
+ v(16, "mix", P2, "I bow to him whose consciousness is hidden in the guṇas like fire in wood, who stirs them to create, and who shines by himself in those free of scripture's rules.",
+  "<b>guṇāraṇi-channa-cid-ūṣma</b> — consciousness hidden in the guṇas as fire is hidden in the <b>araṇi</b>, the fire-sticks.",
+  ["गुणारणिच्छन्नचिदूष्मपाय|whose conscious fire is hidden in the guṇas as in fire-sticks|guṇa · araṇi · channa · cit · ūṣma",
+   "तत्क्षोभविस्फूर्जितमानसाय|whose will flashes out when they are stirred|tat · kṣobha · visphūrjita · mānasa",
+   "नैष्कर्म्यभावेन|by the state of desireless action|naiṣkarmya · bhāva; विवर्जितागम|those who have left the scriptural rites|vivarjita · āgama",
+   "स्वयम्प्रकाशाय|to the self-shining|svayam · prakāśa; नमस्करोमि|I bow|namaḥ · karomi"],
+  "I bow to him whose fire of consciousness is hidden in the guṇas as fire in fire-sticks, whose will flashes forth when they are stirred, and who shines by himself in those who, through desireless action, have gone beyond scriptural rites.",
+  "அரணிக் கட்டையில் தீ மறைந்திருப்பது போல் குணங்களில் மறைந்த சைதன்யத் தீயுடையவனும், அவை கலங்கும்போது சங்கல்பம் வெளிப்படுபவனும், நிஷ்காம நிலையால் சடங்குகளைக் கடந்தோரிடம் தானே ஒளிர்பவனுமான அவனை வணங்குகிறேன்."),
+ v(17, "vt", P2, "To him who frees a creature like me who has surrendered, ever free, boundlessly kind, never slack — the inner witness in all — salutations.",
+  "Gajendra calls himself <b>paśu</b> — an animal bound by a rope (pāśa). The Lord frees such beasts: <b>paśu-pāśa-vimokṣaṇa</b>.",
+  ["मादृक्प्रपन्नपशुपाशविमोक्षणाय|to him who frees surrendered creatures like me from their bonds|mādṛk · prapanna · paśu · pāśa · vimokṣaṇa",
+   "मुक्ताय|to the free|mukta; भूरिकरुणाय|to the boundlessly kind|bhūri · karuṇā; नमोऽलयाय|salutations to the tireless|namaḥ · alaya",
+   "स्वांशेन|by his own part|sva · aṃśa; सर्वतनुभृन्मनसि|in the mind of every embodied being|sarva · tanu-bhṛt · manas; प्रतीत|known|pratīta",
+   "प्रत्यग्दृशे|to the inner seer|pratyak · dṛś; भगवते|to the Lord; बृहते|to the infinite|bṛhat; नमस्ते|salutations to you"],
+  "Salutations to you who free surrendered creatures like me from their bonds; who are free, boundlessly kind and never slack; who, by a part of yourself, are known as the inner seer in the mind of every being — to the infinite Lord, salutations.",
+  "என்னைப் போல் சரணடைந்த பசுக்களின் கட்டுகளை அவிழ்ப்பவனும், முக்தனும், எல்லையற்ற கருணையுடையவனும், சோர்வற்றவனும், தன் அம்சத்தால் எல்லா உயிர்களின் மனத்திலும் உள்முகக் காட்சியாளனாக அறியப்படுபவனுமான பகவானுக்கு நமஸ்காரம்."),
+ v(18, "vt", P2, "Hard to reach for those attached to self, children, friends, home, wealth and people; reached in the heart by the free — salutations to the Lord who is knowledge.",
+  "Six attachments: <b>ātma</b> (body) · <b>ātmaja</b> (children) · <b>āpta</b> (friends) · <b>gṛha</b> (home) · <b>vitta</b> (wealth) · <b>jana</b> (people).",
+  ["आत्मात्मजाप्तगृहवित्तजनेषु|to body, children, friends, home, wealth and people|ātma · ātmaja · āpta · gṛha · vitta · jana; सक्तैर्|by those attached|sakta",
+   "दुष्प्रापणाय|to him who is hard to reach|duṣprāpaṇa; गुणसङ्गविवर्जिताय|free from contact with the guṇas|guṇa · saṅga · vivarjita",
+   "मुक्तात्मभिः|by the liberated|mukta · ātman; स्वहृदये|in their own hearts|sva · hṛdaya; परिभाविताय|to him who is meditated on|paribhāvita",
+   "ज्ञानात्मने|to him whose nature is knowledge|jñāna · ātman; भगवते|to the Lord; नम|salutations; ईश्वराय|to the Ruler|īśvara"],
+  "To him who is hard to reach for those attached to body, children, friends, home, wealth and people; who is free from the guṇas; on whom the liberated meditate in their hearts — salutations to the Lord, the Ruler, whose nature is knowledge.",
+  "உடல், மக்கள், நண்பர், வீடு, செல்வம், சுற்றம் இவற்றில் பற்றுடையோருக்கு அடைய அரியவனும், குணத் தொடர்பற்றவனும், முக்தர்கள் தம் இதயத்தில் தியானிப்பவனுமான ஞான வடிவான ஈஸ்வரனுக்கு நமஸ்காரம்."),
+ v(19, "mix", P2, "Those who seek dharma, desire, wealth or freedom worship him and gain what they want; he even gives an undying body. May that kind one free me.",
+  "The four goals: <b>dharma · kāma · artha · vimukti</b>. Ends <b>karotu me … vimokṣaṇam</b>, “may he free me”. Her text reads <b>kiṃ tv āśiṣaḥ</b>.",
+  ["यं|whom; धर्मकामार्थविमुक्तिकामा|those who desire dharma, pleasure, wealth or freedom|dharma · kāma · artha · vimukti · kāma",
+   "भजन्त|worshipping; इष्टां|the desired; गतिमाप्नुवन्ति|attain the goal|gatim · āpnuvanti",
+   "किं|what (to say); त्वाशिषो|other blessings|tu · āśiṣaḥ; रात्यपि|he gives even|rāti · api; देहमव्ययं|an undying body|deham · avyayam",
+   "करोतु|may (he) make; मेऽदभ्रदयो|my — he of abundant mercy|me · adabhra · daya; विमोक्षणम्|release|vimokṣaṇa"],
+  "Those who desire dharma, pleasure, wealth or freedom worship him and attain the goal they want. What to speak of other blessings — he even grants an undying body. May he, of abundant mercy, grant me release.",
+  "தர்மம், காமம், பொருள், முக்தி விரும்புவோர் அவனை வழிபட்டு விரும்பிய இலக்கை அடைகின்றனர். மற்ற வரங்கள் எதற்கு — அழியாத உடலையும் அளிக்கிறான். பெருங்கருணையுடைய அவன் எனக்கு விடுதலை அருளட்டும்."),
+ v(20, "mix", P2, "His single-minded devotees want nothing at all; they sing his wondrous, auspicious deeds, drowned in an ocean of bliss.",
+  "<b>ekāntinaḥ</b> — devotees with one aim. They want nothing, not even liberation; they only sing.",
+  ["एकान्तिनो|the single-minded|ekāntin; यस्य|whose; न|not; कञ्चनार्थं|any aim at all|kañcana · artha",
+   "वाञ्छन्ति|desire|vāñch; ये|who; वै|indeed; भगवत्प्रपन्नाः|surrendered to the Lord|bhagavat · prapanna",
+   "अत्यद्भुतं|most wonderful|ati · adbhuta; तच्चरितं|his deeds|tat · carita; सुमङ्गलं|most auspicious",
+   "गायन्त|singing|gāyantaḥ; आनन्दसमुद्रमग्नाः|drowned in an ocean of bliss|ānanda · samudra · magna"],
+  "His single-minded devotees, surrendered to the Lord, desire nothing at all; drowned in an ocean of bliss, they sing of his most wonderful and auspicious deeds.",
+  "பகவானைச் சரணடைந்த அவனுடைய ஏகாந்த பக்தர்கள் எதையும் விரும்புவதில்லை; ஆனந்தக் கடலில் மூழ்கி, அவனுடைய அதி அற்புதமான மங்களச் சரிதத்தைப் பாடுகின்றனர்."),
+ v(21, "uj", P2, "I praise the imperishable Brahman, the Supreme Lord, unmanifest, reached by inner yoga, beyond the senses, subtle, far away, endless, first and full.",
+  "A string of names, ending <b>īḍe</b> — “I praise”. <b>sūkṣmam iva atidūram</b>: so subtle he seems very far.",
+  ["तमक्षरं|him, the imperishable|tam · akṣara; ब्रह्म|Brahman; परं|supreme; परेशम्|the Supreme Lord|para · īśa",
+   "अव्यक्तमाध्यात्मिकयोगगम्यम्|unmanifest, reached by inner yoga|avyakta · ādhyātmika · yoga · gamya",
+   "अतीन्द्रियं|beyond the senses|ati · indriya; सूक्ष्ममिवातिदूरम्|subtle, as if very far|sūkṣma · iva · ati · dūra",
+   "अनन्तमाद्यं|endless, the first|ananta · ādya; परिपूर्णमीडे|the complete — I praise|paripūrṇa · īḍe"],
+  "I praise him — the imperishable, Brahman, supreme, the Supreme Lord, unmanifest, reached through inner yoga, beyond the senses, subtle and as if very far, endless, the first, the complete.",
+  "அழிவற்றவனும், பரப்பிரம்மமும், பரமேசனும், வெளிப்படாதவனும், ஆத்ம யோகத்தால் அடையப்படுபவனும், புலன்களுக்கு எட்டாதவனும், நுண்மையால் வெகு தொலைவில் உள்ளவன் போன்றவனும், முடிவற்றவனும், முதல்வனும், பூரணனுமான அவனைத் துதிக்கிறேன்."),
+ v(22, "anu", P2, "Brahmā and the gods, the Vedas and all worlds moving and still, are made from a tiny part of him, divided by name and form.",
+  "<b>phalgvyā kalayā</b> — by a tiny, insignificant fraction. All creation is only that.",
+  ["यस्य|whose; ब्रह्मादयो|Brahmā and the rest|brahma · ādi; देवा|gods; वेदा|Vedas; लोकाश्चराचराः|worlds, moving and still|lokāḥ · cara · acara",
+   "नामरूपविभेदेन|divided by name and form|nāma · rūpa · vibheda; फल्ग्व्या|tiny|phalgu; च|and; कलया|by a part|kalā; कृताः|are made|kṛta"],
+  "Brahmā and the other gods, the Vedas, and the worlds of moving and still beings are made, with their many names and forms, from a tiny part of him.",
+  "பிரம்மா முதலிய தேவர்களும் வேதங்களும் அசைவன அசையாதன எனும் உலகங்களும், பெயர் வடிவ வேறுபாட்டுடன், அவனுடைய ஒரு சிறு கூறால் படைக்கப்பட்டவை."),
+ v(23, "mix", P2, "As sparks fly from fire and rays from the sun and return again, so from him come the flow of guṇas, mind, intellect, senses and bodies.",
+  "Two pictures: <b>arciṣaḥ agneḥ</b> (sparks of fire) and <b>savituḥ gabhastayaḥ</b> (rays of the sun) — they go out (<b>niryānti</b>) and return (<b>saṃyānti</b>).",
+  ["यथार्चिषोऽग्नेः|as the sparks of fire|yathā · arciṣaḥ · agneḥ; सवितुर्गभस्तयो|the rays of the sun|savituḥ · gabhastayaḥ",
+   "निर्यान्ति|go out; संयान्त्यसकृत्स्वरोचिषः|and return again and again, from the self-shining|saṃyānti · asakṛt · sva · rociṣaḥ",
+   "तथा|so; यतोऽयं|from whom this|yataḥ · ayam; गुणसम्प्रवाहो|stream of guṇas|guṇa · sampravāha",
+   "बुद्धिर्मनः|intellect, mind|buddhiḥ · manaḥ; खानि|senses|kha; शरीरसर्गाः|creations of bodies|śarīra · sarga"],
+  "As sparks from a fire and rays from the sun go out and return again and again, so from him, the self-shining, comes this stream of guṇas — intellect, mind, senses and the creation of bodies.",
+  "தீயிலிருந்து பொறிகளும் சூரியனிலிருந்து கதிர்களும் மீண்டும் மீண்டும் வெளிப்பட்டு ஒடுங்குவது போல், சுயம் ஒளிரும் அவனிடமிருந்து குணப் பிரவாகமும், புத்தி, மனம், புலன்கள், உடல்களின் படைப்பும் தோன்றுகின்றன."),
+ v(24, "uj", P2, "He is not god or demon, human or animal; not woman, man or neither; not a quality, deed, being or non-being — what remains after all denials. Victory to him!",
+  "<b>na … na … na</b> — everything denied; <b>niṣedha-śeṣaḥ</b>, what is left when all is denied. Then a cry: <b>jayatāt</b>, “may he be victorious!”",
+  ["स|he; वै|indeed; न|not; देवासुरमर्त्यतिर्यङ्|god, demon, human or animal|deva · asura · martya · tiryak",
+   "न|not; स्त्री|woman; न|nor; षण्ढो|neuter|ṣaṇḍha; न|nor; पुमान्न|man, nor|pumān · na; जन्तुः|creature",
+   "नायं|not this|na · ayam; गुणः|quality; कर्म|deed; न|not; सन्न|being, nor|sat · na; चासन्|and non-being|ca · asat",
+   "निषेधशेषो|what remains after all denials|niṣedha · śeṣa; जयतादशेषः|may the One who is everything be victorious|jayatāt · aśeṣa"],
+  "He is not a god, demon, human or animal; not woman, man or neuter, nor any creature; not a quality, deed, being or non-being. He is what remains when all is denied — victory to him who is everything!",
+  "அவன் தேவனோ அசுரனோ மனிதனோ விலங்கோ அல்லன்; பெண்ணோ ஆணோ அலியோ, எந்த உயிரோ அல்லன்; குணமோ செயலோ சத்தோ அசத்தோ அல்லன். எல்லாவற்றையும் மறுத்த பின் எஞ்சுபவன்; அனைத்துமான அவன் வெல்லட்டும்!"),
+ v(25, "mix", P2, "I do not wish to live on in this elephant body, covered inside and out by ignorance. I want freedom from what hides the Self.",
+  "Gajendra no longer asks only to escape the crocodile: <b>jijīviṣe na aham</b> — “I do not wish to live on” — he asks for <b>mokṣa</b>.",
+  ["जिजीविषे|wish to live|jijīviṣe; नाहमिहामुया|I do not, here, with this|na · aham · iha · amuyā; किम्|what use",
+   "अन्तर्बहिश्चावृतयेभयोन्या|in this elephant birth, covered inside and out|antaḥ · bahiḥ · ca · āvṛtayā · ibha · yoni",
+   "इच्छामि|I want; कालेन|by time; न|not; यस्य|whose; विप्लवस्|destruction|viplava",
+   "तस्यात्मलोकावरणस्य|from that covering of the Self's light|tasya · ātma · loka · āvaraṇa; मोक्षम्|freedom|mokṣa"],
+  "I do not wish to go on living here in this elephant body, covered inside and out by ignorance — what use is it? I want freedom from that covering of the Self's light, which time does not destroy.",
+  "உள்ளும் புறமும் அஞ்ஞானத்தால் மூடப்பட்ட இந்த யானைப் பிறவியில் வாழ நான் விரும்பவில்லை — அதனால் என்ன பயன்? காலத்தால் அழியாத, ஆத்ம ஒளியை மறைக்கும் அந்த மூடலிலிருந்து விடுதலையை விரும்புகிறேன்."),
+ v(26, "anu", P2, "So I bow to the creator of all, who is all and beyond all, knower of all, the Self of all — the unborn Brahman, the highest goal.",
+  "<b>viśva</b> five times: viśva-sṛjam · viśvam · aviśvam · viśva-vedasam · viśvātmānam. Ends <b>praṇataḥ asmi</b>, “I bow”.",
+  ["सोऽहं|so I|saḥ · aham; विश्वसृजं|the creator of all|viśva · sṛj; विश्वमविश्वं|who is all and beyond all|viśvam · aviśvam; विश्ववेदसम्|the knower of all|viśva · vedas",
+   "विश्वात्मानमजं|the Self of all, unborn|viśva · ātman · aja; ब्रह्म|Brahman; प्रणतोऽस्मि|I bow|praṇataḥ · asmi; परं|the highest; पदम्|goal"],
+  "So I bow to him — the creator of the universe, who is the universe and beyond it, its knower and its Self, the unborn Brahman, the highest goal.",
+  "ஆகவே உலகைப் படைத்தவனும், உலகமாகவும் உலகுக்கு அப்பாற்பட்டவனாகவும் இருப்பவனும், உலகை அறிபவனும், உலகின் ஆத்மாவும், பிறப்பற்றவனுமான பிரம்மத்தை, பரம பதத்தை நான் வணங்குகிறேன்."),
+ v(27, "anu", P2, "Yogīs, their karma burnt by yoga, see him in hearts purified by yoga. I bow to that Lord of yoga.",
+  "<b>yoga</b> four times: yoga-randhita · yoga-vibhāvite · yoginaḥ · yogeśam.",
+  ["योगरन्धितकर्माणो|whose karma is burnt by yoga|yoga · randhita · karman; हृदि|in the heart; योगविभाविते|purified by yoga|yoga · vibhāvita",
+   "योगिनो|yogīs; यं|whom; प्रपश्यन्ति|see; योगेशं|the Lord of yoga|yoga · īśa; तं|him; नतोऽस्म्यहम्|I bow|nataḥ · asmi · aham"],
+  "I bow to the Lord of yoga, whom yogīs, their karma burnt away by yoga, see in hearts purified by yoga.",
+  "யோகத்தால் கர்மம் எரிக்கப்பட்ட யோகிகள், யோகத்தால் தூய்மையான இதயத்தில் எவனைக் காண்கிறார்களோ, அந்த யோகேசனை நான் வணங்குகிறேன்."),
+ v(28, "mix", P2, "Salutations to you of irresistible threefold power, who appear as the objects of the mind, protector of those who surrender, beyond the reach of the unruly senses.",
+  "<b>prapanna-pālāya</b> — “to the protector of those who surrender” — exactly what Gajendra needs.",
+  ["नमो|salutations; नमस्तुभ्यमसह्यवेग|salutations to you, of irresistible force|namaḥ · tubhyam · asahya · vega",
+   "शक्तित्रयायाखिलधीगुणाय|of threefold power, appearing as all objects of the mind|śakti · traya · akhila · dhī · guṇa",
+   "प्रपन्नपालाय|protector of those who surrender|prapanna · pāla; दुरन्तशक्तये|of boundless power|duranta · śakti",
+   "कदिन्द्रियाणामनवाप्यवर्त्मने|whose path cannot be reached by the unruly senses|kad · indriya · anavāpya · vartman"],
+  "Salutations, salutations to you whose threefold power is irresistible, who appear as all the objects of the mind; the protector of those who surrender, of boundless power, whose path the unruly senses cannot reach.",
+  "தாங்க முடியாத வேகமுடைய மூவகைச் சக்தியனும், எல்லா மன விஷயங்களாகவும் தோன்றுபவனும், சரணடைந்தோரைக் காப்பவனும், எல்லையற்ற சக்தியனும், அடங்காத புலன்களால் அடைய முடியாத வழியுடையவனுமான உனக்கு நமஸ்காரம், நமஸ்காரம்."),
+ v(29, "anu", P2, "I take refuge in the Lord of unsurpassable greatness, whose power, as ego, hides the self from itself.",
+  "The last verse of the prayer. <b>tam … bhagavantam itaḥ asmi aham</b> — “I have come to that Lord”.",
+  ["नायं|not this one|na · ayam; वेद|knows; स्वमात्मानं|his own self|svam · ātmānam; यच्छक्त्याहंधिया|by whose power, as the sense of ‘I’|yat · śaktyā · aham · dhiyā; हतम्|struck down",
+   "तं|him; दुरत्ययमाहात्म्यं|of unsurpassable greatness|duratyaya · māhātmya; भगवन्तमितोऽस्म्यहम्|the Lord — I have come to|bhagavantam · itaḥ · asmi · aham"],
+  "I have come for refuge to that Lord of unsurpassable greatness, by whose power — as the sense of ‘I’ — a being is struck down and does not know its own self.",
+  "எவனுடைய சக்தியால், ‘நான்’ எனும் எண்ணத்தால் தாக்கப்பட்டு ஜீவன் தன் ஆத்மாவை அறியாமல் இருக்கிறானோ, கடத்தற்கரிய மகிமையுடைய அந்த பகவானைச் சரணடைந்தேன்."),
+ v(30, "vt", P3, "Brahmā and the gods did not come, for the prayer named none of them; so Hari, who is all the gods, appeared.",
+  "Śuka speaks again. The prayer was to the formless Supreme (<b>nirviśeṣa</b>), so no single god felt it was for him — only Hari, <b>akhilāmara-maya</b>, made of all gods.",
+  ["एवं|thus; गजेन्द्रमुपवर्णितनिर्विशेषं|Gajendra, who had praised the One without attributes|gajendra · upavarṇita · nirviśeṣa",
+   "ब्रह्मादयो|Brahmā and others; विविधलिङ्गभिदाभिमानाः|each proud of his own form|vividha · liṅga · bhidā · abhimāna",
+   "नैते|these did not|na · ete; यदोपससृपुर्निखिलात्मकत्वात्|when they did not approach — because he is the Self of all|yadā · upasasṛpuḥ · nikhila · ātmakatvāt",
+   "तत्राखिलामरमयो|there, he who is all the gods|tatra · akhila · amara · maya; हरिराविरासीत्|Hari appeared|hariḥ · āviḥ · āsīt"],
+  "When Gajendra had praised the One without attributes, Brahmā and the other gods, each identified with a particular form, did not come. Then Hari, who is the Self of all and contains all the gods, appeared there.",
+  "இவ்வாறு கஜேந்திரன் குணமற்ற பரம்பொருளைத் துதித்தபோது, தனித்தனி வடிவங்களில் அபிமானம் கொண்ட பிரம்மா முதலியோர் வரவில்லை. அப்போது அனைத்தின் ஆத்மாவும் எல்லாத் தேவர்களும் தானேயான ஹரி அங்கே தோன்றினான்."),
+ v(31, "vt", P3, "Hearing the prayer, Hari, the home of the universe, came swiftly on Garuḍa, discus in hand, praised by the gods.",
+  "<b>chando-mayena garuḍena</b> — Garuḍa, whose body is made of Vedic metres. <b>cakrāyudhaḥ</b> — the Lord with the discus.",
+  ["तं|him; तद्वदार्तमुपलभ्य|seeing him in such distress|tadvat · ārtam · upalabhya; जगन्निवासः|the home of the universe|jagat · nivāsa",
+   "स्तोत्रं|the hymn; निशम्य|hearing; दिविजैः|with the gods|divija; सह|together; संस्तुवद्भिः|who were praising|saṃstuvat",
+   "छन्दोमयेन|made of Vedic metres|chandas · maya; गरुडेन|by Garuḍa; समुह्यमानश्|being carried|samuhyamānaḥ",
+   "चक्रायुधोऽभ्यगमदाशु|the discus-bearer came quickly|cakra · āyudha · abhyagamat · āśu; यतो|to where; गजेन्द्रः|Gajendra was"],
+  "Seeing him in such distress and hearing his hymn, the home of the universe, discus in hand, carried by Garuḍa whose body is the Vedic metres, came swiftly with the praising gods to where Gajendra was.",
+  "அவ்வாறு துன்பப்படுவதைக் கண்டு, அவனுடைய ஸ்தோத்திரத்தைக் கேட்டு, உலகின் உறைவிடமான சக்ராயுதன், வேத மயமான கருடன் மீது ஏறி, துதிக்கும் தேவர்களுடன் கஜேந்திரன் இருந்த இடத்துக்கு விரைந்து வந்தான்."),
+ v(32, "vt", P3, "Held fast in the lake, in pain, Gajendra saw Hari on Garuḍa, discus raised; lifting a lotus in his trunk he cried, “Nārāyaṇa, teacher of all, O Lord, salutations!”",
+  "The famous cry: <b>nārāyaṇākhila-guro bhagavan namas te</b>. He offers a lotus — <b>sāmbuja-karam</b>, his trunk holding a lotus.",
+  ["सोऽन्तःसरस्युरुबलेन|he, inside the lake, by the strong one|saḥ · antaḥ · sarasi · uru · bala; गृहीत|seized; आर्तो|in pain|ārta",
+   "दृष्ट्वा|seeing; गरुत्मति|on Garuḍa|garutmat; हरिं|Hari; ख|in the sky|kha; उपात्तचक्रम्|with discus raised|upātta · cakra",
+   "उत्क्षिप्य|lifting|utkṣipya; साम्बुजकरं|his trunk holding a lotus|sa · ambuja · kara; गिरमाह|spoke these words|giram · āha; कृच्छ्रान्|with difficulty|kṛcchrāt",
+   "नारायणाखिलगुरो|O Nārāyaṇa, teacher of all|nārāyaṇa · akhila · guru; भगवन्नमस्ते|O Lord, salutations to you|bhagavan · namaḥ · te"],
+  "Seized in the lake by the mighty crocodile and in pain, he saw Hari in the sky on Garuḍa, discus raised. Lifting his trunk with a lotus, he spoke with great effort: “O Nārāyaṇa, teacher of all, O Lord, salutations to you!”",
+  "குளத்தினுள் வலிமையான முதலையால் பிடிக்கப்பட்டு வேதனைப்பட்ட அவன், வானில் கருடன் மீது சக்கரம் ஏந்திய ஹரியைக் கண்டு, தாமரையுடன் கூடிய துதிக்கையை உயர்த்தி, சிரமத்துடன் “நாராயணா! அகில குருவே! பகவானே! உனக்கு நமஸ்காரம்” என்றான்."),
+ v(33, "vt", P3, "Seeing him suffer, the unborn Lord leapt down, pulled him and the crocodile from the lake, split its jaws with his discus and freed Gajendra as the gods watched.",
+  "<b>sahasā avatīrya</b> — he leapt down at once (Deśika: so fast his arms doubled). <b>ariṇā</b> — with the discus — he split the crocodile's mouth.",
+  ["तं|him; वीक्ष्य|seeing; पीडितमजः|suffering — the unborn one|pīḍitam · ajaḥ; सहसावतीर्य|at once descending|sahasā · avatīrya",
+   "सग्राहमाशु|together with the crocodile, quickly|sa · grāham · āśu; सरसः|from the lake; कृपयोज्जहार|out of mercy pulled out|kṛpayā · ujjahāra",
+   "ग्राहाद्विपाटितमुखादरिणा|from the crocodile whose mouth was split by the discus|grāhāt · vipāṭita · mukhāt · ariṇā; गजेन्द्रं|Gajendra",
+   "सम्पश्यतां|as they watched|sampaśyatām; हरिरमूमुचदुस्रियाणाम्|Hari freed — as the gods looked on|hariḥ · amūmucat · usriyāṇām"],
+  "Seeing him suffer, the unborn Lord at once came down and, out of mercy, pulled him out of the lake together with the crocodile. Splitting the crocodile's mouth with his discus, Hari freed Gajendra as the gods looked on.",
+  "அவன் துன்புறுவதைக் கண்ட பிறப்பற்ற ஹரி உடனே இறங்கி, கருணையால் முதலையுடன் சேர்த்து அவனைக் குளத்திலிருந்து இழுத்தெடுத்து, சக்கரத்தால் முதலையின் வாயைப் பிளந்து, தேவர்கள் பார்த்திருக்க கஜேந்திரனை விடுவித்தான்.",
+  {kind:"phala", short:"Verse 33"})
+];
+const ICONS = [
+  {t:"Gajendra", w:"गजेन्द्रमुपवर्णितनिर्विशेषं", v:"v30", d:"king of elephants", svg:'<path d="M6 24v-8c0-5 4-9 10-9h4c5 0 8 4 8 8v3c0 2-1 4-3 4h-1M10 24v4M20 24v4M28 18c1 3 1 6-1 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="13" r="1.4" fill="currentColor"/>'},
+  {t:"Actor", w:"नटस्याकृतिभिर्विचेष्टतो", v:"v6", d:"one actor, many roles", svg:'<path d="M7 8h20v8c0 6-4 10-10 10S7 22 7 16z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 15h3M19 15h3M13 20c2 2 6 2 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {t:"Fire-sticks", w:"गुणारणिच्छन्नचिदूष्मपाय", v:"v16", d:"fire hidden in wood", svg:'<path d="M6 28l22-6M8 22l20 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 20c-4-3-3-7 0-12 1 3 4 4 4 8 0 2-2 4-4 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'},
+  {t:"Freed from the rope", w:"मादृक्प्रपन्नपशुपाशविमोक्षणाय", v:"v17", d:"paśu-pāśa", svg:'<path d="M5 17c4-6 8 6 12 0s8 6 12 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/><circle cx="17" cy="17" r="11" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  {t:"Sparks and rays", w:"यथार्चिषोऽग्नेः", v:"v23", d:"going out, coming back", svg:'<circle cx="17" cy="17" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 4v5M17 25v5M4 17h5M25 17h5M8 8l3 3M23 23l3 3M26 8l-3 3M11 23l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {t:"Garuḍa", w:"छन्दोमयेन", v:"v31", d:"the bird made of Vedic metres", svg:'<path d="M3 15c5-1 9 0 14 4 5-4 9-5 14-4-4 2-7 5-9 9h-10c-2-4-5-7-9-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  {t:"Lotus raised", w:"साम्बुजकरं", v:"v32", d:"the offering in his trunk", svg:'<path d="M17 28c-6 0-11-4-11-9 4 0 8 2 11 6 3-4 7-6 11-6 0 5-5 9-11 9zM17 25c-3-4-3-10 0-16 3 6 3 12 0 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'},
+  {t:"The discus", w:"चक्रायुधोऽभ्यगमदाशु", v:"v31", d:"Sudarśana", svg:'<circle cx="17" cy="17" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 6v8M17 20v8M6 17h8M20 17h8M9 9l6 6M19 19l6 6M25 9l-6 6M15 19l-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/>'}
+];
+return {
+  key:"gjs", titleDv:"गजेन्द्रस्तुतिः", verses:VERSES, icons:ICONS,
+  meter:{name:"Four metres", kind:"anushtubh",
+    intro:"The prayer moves between four metres: <b>anuṣṭubh</b> (8 syllables a quarter), <b>upajāti</b> (11), <b>vaṃśastha</b> (12) and, for the climax, <b>vasantatilakā</b> (14). Some verses mix 11- and 12-syllable quarters; those are not pattern-checked. Verse 2 has an extra syllable for the opening oṃ.",
+    quiz:{q:"Why did Brahmā and the other gods not come when Gajendra prayed?", opts:["He prayed to the formless Supreme, not to any one of them","They were asleep in Brahmaloka","The crocodile frightened them away","Gajendra had not offered them anything"],
+      why:"Verse 30: his prayer named no particular god, so none came — only Hari, who is all the gods, appeared."}},
+  overview({R}){
+    document.getElementById("cry").innerHTML = VERSES[31].L.slice(2).map(l => l.words.map(w => R(w[0])).join(" ")).join("<br>");
+  }
+};
+})();
+</script>
+<script src="sloka.js"></script>
+</body>
+</html>
