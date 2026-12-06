@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catuhshloki Bhagavatam</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="sloka.css">
+<script src="auth.js"></script>
+<style>
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.chain b{background:var(--surface-2);border-radius:999px;padding:6px 12px;font-family:var(--f-display);font-weight:600}
+.chain i{font-style:normal;color:var(--terra)}
+.four{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}
+.four div{background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.four b{display:block;font-family:var(--f-display);font-weight:600}
+.four span{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<template id="overview">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Śrīmad Bhāgavatam 2.9.30–36 · Sanskrit · 4 verses + 3</p>
+          <div class="ttl" id="heroTitle"></div>
+          <h1>Catuhshloki Bhagavatam</h1>
+          <p class="lead" style="margin-top:8px">The “four-verse Bhāgavatam”: the Lord's own teaching to Brahmā before creation. The whole Bhāgavatam is said to grow from these four verses, as a tree grows from a seed.</p>
+        </div>
+        <div class="card ring" id="ringCard"></div>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><span>Spoken by</span><b>Bhagavān (Viṣṇu)</b><span>to Brahmā, in Vaikuṇṭha</span></div>
+        <div class="fact"><span>Where</span><b>Bhāgavatam 2.9</b><span>Skandha 2, chapter 9, verses 32–35</span></div>
+        <div class="fact"><span>Also here</span><b>Verses 30–31 and 36</b><span>the Lord's opening words and closing blessing</span></div>
+        <div class="fact"><span>Metre</span><b>Anuṣṭubh</b><span>8 syllables a quarter</span></div>
+        <div class="fact"><span>Not to confuse with</span><b>Ālavandār's Catuḥślokī</b><span>the four verses to Lakṣmī, also in her library</span></div>
+        <div class="fact"><span>Learning from</span><b>Her Bhāgavatam PDFs</b><span>Skandha 2 (Tamil)</span></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>The shape of the teaching</h2><span class="muted" style="font-size:.85rem">Tap a block to open it</span></div>
+        <div class="gems" id="gems" style="margin-top:14px"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>How the seed reached us</h2>
+          <p class="muted" style="margin:6px 0 4px">Each teacher passed it to the next, and Vyāsa grew it into the full Bhāgavatam.</p>
+          <div class="chain"><b>Bhagavān</b><i>→</i><b>Brahmā</b><i>→</i><b>Nārada</b><i>→</i><b>Vyāsa</b><i>→</i><b>Śuka</b><i>→</i><b>Parīkṣit</b></div>
+          <div class="tip" style="margin-top:12px">Brahmā did long tapas before creating the world. Pleased, the Lord showed him Vaikuṇṭha and gave him this teaching so that creating would never confuse him (verse 36).</div>
+        </div>
+        <div class="card">
+          <h2>Four verses, four answers</h2>
+          <div class="four">
+            <div><b>32 · Who am I?</b><span>I alone was before, I am all this now, I am what remains.</span></div>
+            <div><b>33 · What is māyā?</b><span>What seems real without the Lord, like a reflection or darkness.</span></div>
+            <div><b>34 · Where is he?</b><span>In everything and beyond it, like the elements in all things.</span></div>
+            <div><b>35 · What to seek?</b><span>Only what is everywhere and always.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Remember the openings</h2>
+        <p class="muted" style="margin:6px 0 14px">The first sound of each verse, in order.</p>
+        <div class="mn" id="openings"></div>
+        <div class="tip" style="margin-top:14px">Verse 32 says <b>aham</b> (“I”) three times: <b>aham</b> evāsam · paścād <b>aham</b> · so'smy <b>aham</b> — before, during and after creation.</div>
+      </div>
+</template>
+<script>
+const SLOKA = (() => {
+// "dv|meaning|breakdown; dv|meaning; …" → [[dv, meaning, breakdown], …]. A ";" inside a meaning stays with it.
+const W = s => s.split(";").reduce((a, x) => { if (!x.includes("|")) { a[a.length - 1][1] += ";" + x; return a; } a.push(x.split("|").map(y => y.trim())); return a; }, []).map(([dv, g, b]) => [dv, g, b || g]);
+const v = (id, n, label, hook, tip, q, en, ta, extra) => Object.assign({id, n, label, hook, tip, lines:q.map(W), en, ta}, extra || {});
+const VERSES = [
+ v("i30", "30", "Verse 30", "Take from me the supreme secret knowledge, with its realization, its mystery and its parts.",
+  "The Lord begins. Four things he gives: <b>jñāna</b> (knowledge), <b>vijñāna</b> (realization), <b>rahasya</b> (the secret — devotion) and <b>aṅga</b> (its means).",
+  ["ज्ञानं|knowledge|jñāna; परमगुह्यं|most secret|parama · guhya; मे|my; यद्विज्ञानसमन्वितम्|which comes with realization|yat · vijñāna · samanvita",
+   "सरहस्यं|with its secret|sa · rahasya; तदङ्गं|its parts|tat · aṅga; च|and; गृहाण|take|gṛhāṇa; गदितं|told|gadita; मया|by me"],
+  "Take, as I tell it, my most secret knowledge, joined with realization, together with its secret and its parts.",
+  "விஞ்ஞானத்துடன் கூடிய என் மிக ரகசியமான ஞானத்தை, அதன் ரகசியத்துடனும் அங்கங்களுடனும், நான் சொல்வதைப் பெற்றுக்கொள்.",
+  {kind:"dhyana", short:"Verse 30", part:"The Lord begins"}),
+ v("i31", "31", "Verse 31", "By my grace, may you truly know how great I am, my nature, form, qualities and deeds.",
+  "Five things to know about him: <b>yāvān</b> (how great) · <b>yathā-bhāva</b> (his nature) · <b>rūpa</b> (form) · <b>guṇa</b> (qualities) · <b>karma</b> (deeds).",
+  ["यावानहं|how great I am|yāvān · aham; यथाभावो|what my nature is|yathā · bhāva; यद्रूपगुणकर्मकः|what my form, qualities and deeds are|yat · rūpa · guṇa · karmaka",
+   "तथैव|just so|tathā · eva; तत्त्वविज्ञानमस्तु|may the true realization be|tattva · vijñāna · astu; ते|yours; मदनुग्रहात्|by my grace|mat · anugraha"],
+  "By my grace, may you truly realize how great I am, what my nature is, and what my form, qualities and deeds are — just as they are.",
+  "நான் எவ்வளவு பெரியவன், என் இயல்பு என்ன, என் வடிவம், குணங்கள், செயல்கள் எவை — அவற்றை உள்ளபடியே என் அருளால் நீ உண்மையாக அறிவாயாக.",
+  {kind:"dhyana", short:"Verse 31", part:"The Lord begins"}),
+ v("v32", "32", "Verse 32", "Before creation I alone was; after it, I am all this; what remains at the end is I.",
+  "Three times: <b>agre</b> (before) · <b>paścāt</b> (after creation) · <b>avaśiṣyeta</b> (what remains). The Lord is there at all three.",
+  ["अहमेवासमेवाग्रे|I alone was, in the beginning|aham · eva · āsam = I was · eva · agre = before; नान्यद्यत्सदसत्परम्|nothing else — not the gross, the subtle, nor what is beyond|na · anyat · yat · sat · asat · param",
+   "पश्चादहं|afterwards, I|paścāt · aham; यदेतच्च|and what all this is|yat · etat · ca; योऽवशिष्येत|what would remain|yaḥ · avaśiṣyeta; सोऽस्म्यहम्|that am I|saḥ · asmi · aham"],
+  "Before creation I alone existed — nothing else, neither the gross nor the subtle nor what is beyond them. After creation I am all this; and what remains at the end, that too am I.",
+  "படைப்புக்கு முன் நான் ஒருவனே இருந்தேன்; ஸ்தூலமோ, ஸூக்ஷ்மமோ, அவற்றுக்கு அப்பாற்பட்டதோ வேறு எதுவும் இல்லை. படைப்புக்குப் பின் இவை அனைத்தும் நானே; முடிவில் எஞ்சுவதும் நானே.",
+  {part:"The four verses"}),
+ v("v33", "33", "Verse 33", "What seems to exist apart from me, and is not seen in the Self — know that as my māyā, like a reflection or darkness.",
+  "Two pictures of māyā: <b>ābhāsa</b> — a reflection, seen where the thing is not — and <b>tamas</b> — darkness, which hides what is there.",
+  ["ऋतेऽर्थं|without the real thing|ṛte = without · artha; यत्प्रतीयेत|what appears|yat · pratīyeta; न|not; प्रतीयेत|appears|pratīyeta; चात्मनि|and in the Self|ca · ātman",
+   "तद्विद्यादात्मनो|know that as my own|tat · vidyāt = one should know · ātmanaḥ; मायां|māyā|māyā; यथाभासो|like a reflection|yathā · ābhāsa; यथा|like; तमः|darkness|tamas"],
+  "Whatever seems to appear without the real thing, and does not appear in the Self — know that to be my māyā, like a reflection and like darkness.",
+  "உண்மைப் பொருள் இன்றித் தோன்றுவதும், ஆத்மாவில் தோன்றாததுமான எதுவோ, அதை என் மாயை என்று அறிவாய் — பிரதிபிம்பம் போலவும், இருள் போலவும்.",
+  {part:"The four verses"}),
+ v("v34", "34", "Verse 34", "As the great elements are inside all beings and yet beyond them, so I am in them and not in them.",
+  "The five <b>mahā-bhūtas</b> — earth, water, fire, air, space — are in every body, high and low, yet they stay themselves: <b>praviṣṭāni apraviṣṭāni</b>, “entered and not entered”.",
+  ["यथा|just as; महान्ति|the great|mahat; भूतानि|elements|bhūta; भूतेषूच्चावचेष्वनु|into beings, high and low|bhūteṣu · ucca-avaca = high and low · anu",
+   "प्रविष्टान्यप्रविष्टानि|have entered, and not entered|praviṣṭāni · apraviṣṭāni; तथा|so; तेषु|in them; न|not; तेष्वहम्|in them, I|teṣu · aham"],
+  "Just as the great elements have entered into all beings, high and low, and yet have not entered them, so I am in them and yet not in them.",
+  "பெரும் பூதங்கள் உயர்ந்தவை தாழ்ந்தவை எனும் எல்லா உயிர்களிலும் புகுந்திருந்தும் புகாதவை போல் இருப்பது போல, நானும் அவற்றில் இருக்கிறேன், இல்லாமலும் இருக்கிறேன்.",
+  {part:"The four verses"}),
+ v("v35", "35", "Verse 35", "The seeker of truth should inquire into this alone: what exists everywhere and always.",
+  "<b>anvaya-vyatireka</b>: seeing what is present when things are there, and what still remains when they are gone. <b>sarvatra sarvadā</b> — everywhere, always.",
+  ["एतावदेव|this much alone|etāvat · eva; जिज्ञास्यं|is to be inquired into|jijñāsya; तत्त्वजिज्ञासुनात्मनः|by one who seeks the truth of the Self|tattva · jijñāsu · ātman",
+   "अन्वयव्यतिरेकाभ्यां|by what is present and what is absent|anvaya · vyatireka; यत्स्यात्सर्वत्र|that which is everywhere|yat · syāt · sarvatra; सर्वदा|always|sarvadā"],
+  "One who seeks the truth of the Self should inquire into this much alone — by seeing what is present and what is absent — that which exists everywhere and always.",
+  "ஆத்ம தத்துவத்தை அறிய விரும்புபவன், அன்வய-வ்யதிரேகத்தால் (இருக்கும்போதும் இல்லாதபோதும் கவனித்து), எங்கும் எப்போதும் இருப்பது எதுவோ, அதை மட்டுமே ஆராய வேண்டும்.",
+  {part:"The four verses"}),
+ v("p36", "36", "Verse 36", "Hold to this teaching with deep focus, and you will never be confused in all your creating.",
+  "The Lord's blessing to Brahmā, who is about to create: <b>kalpa-vikalpa</b> — creation after creation — will never bewilder him.",
+  ["एतन्मतं|this teaching|etat · mata; समातिष्ठ|hold firmly to|sam-ā-sthā; परमेण|with supreme|parama; समाधिना|concentration|samādhi",
+   "भवान्कल्पविकल्पेषु|you, in creation after creation|bhavān · kalpa · vikalpa; न|not; विमुह्यति|will be bewildered|vi-muh; कर्हिचित्|ever|karhicit"],
+  "Hold firmly to this teaching with deep concentration; then, through creation after creation, you will never be bewildered.",
+  "இந்த உபதேசத்தை உயர்ந்த ஸமாதியுடன் உறுதியாகப் பற்றிக்கொள்; அப்போது படைப்புகள் பலவற்றிலும் நீ ஒருபோதும் மயங்கமாட்டாய்.",
+  {kind:"phala", short:"Verse 36", part:"The blessing"})
+];
+return {
+  key:"bcs", titleDv:"चतुःश्लोकीभागवतम्", verses:VERSES,
+  meter:{name:"Anuṣṭubh", kind:"anushtubh",
+    intro:"All seven verses are <b>anuṣṭubh</b>: 8 syllables a quarter, two quarters a line. The 5th syllable of each quarter is short, the 6th long; in the 2nd and 4th quarters the 7th is short.",
+    quiz:{q:"To whom did the Lord first teach these four verses?", opts:["Brahmā, before creation","Arjuna, at Kurukṣetra","Uddhava, at Dvārakā","Parīkṣit, by the Gaṅgā"],
+      why:"Brahmā — after his tapas, before he began creating. It then passed to Nārada, Vyāsa, Śuka and Parīkṣit."}}
+};
+})();
+</script>
+<script src="sloka.js"></script>
+</body>
+</html>

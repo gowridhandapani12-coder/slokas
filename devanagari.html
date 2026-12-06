@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Read Devanagari</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="sloka.css">
+<script src="auth.js"></script>
+<style>
+/* Read Devanagari: letters with their Tamil (Kidāmbi-style ² ³ ⁴) and roman forms, combinations, words and a quiz.
+   Uses the shared palette tokens from sloka.css; no sidebar. */
+.wrap{max-width:1000px;margin:0 auto;padding-block:20px 80px;display:grid;gap:22px}
+.top2{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top2 .row1{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:nowrap}
+.top2 .tools{display:flex!important;width:auto}
+.top2 .brand{min-width:0;flex:1 1 0}
+.top2 .brand > div{min-width:0}
+.top2 .brand b,.top2 .brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.top2 nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.top2 nav a{flex:none;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.top2 nav a.on{background:var(--terra);color:var(--on-accent)}
+.dv{font-family:"Noto Serif Devanagari",serif}
+.tm{font-family:"Noto Serif Tamil",serif}
+.ro{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;border-radius:14px;background:var(--surface-2);border:1.5px solid transparent;font-weight:400;min-width:0}
+.tile:hover{border-color:var(--terra)}
+.tile .dv{font-size:2rem;line-height:1.25;color:var(--ink)}
+.tile .tm{font-size:1rem;color:var(--terra-ink)}
+.grp{margin-top:18px}
+.grp h3{font-family:var(--f-display);font-size:1.05rem;margin:0}
+.grp p{margin:2px 0 0;font-size:.85rem;color:var(--muted)}
+.picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.picker button{font-family:"Noto Serif Devanagari",serif;font-size:1.15rem;padding:4px 12px}
+.picker button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.word{padding:12px;border-radius:14px;background:var(--surface-2);text-align:left;font-weight:400;border:1.5px solid transparent}
+.word:hover{border-color:var(--terra)}
+.word .dv{font-size:1.6rem;display:block}
+.word .ans{display:block;min-height:2.6em}
+.word:not(.open) .ans{visibility:hidden}
+.qbox{text-align:center}
+.qbig{font-size:4.2rem;line-height:1.3;margin:10px 0}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:420px;margin:0 auto}
+.qopts button{font-size:1.35rem;padding:12px 6px;font-weight:600}
+.qopts button.right{background:var(--good);border-color:var(--good);color:#fff}
+.qopts button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.qmeta{display:flex;justify-content:center;gap:16px;margin-top:14px;color:var(--muted);font-weight:700}
+.seg{display:inline-flex;gap:4px;background:var(--surface-2);border-radius:999px;padding:3px;margin-top:6px}
+.seg button{border:0;background:transparent;padding:6px 12px}
+.seg button.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+.key div{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.9rem}
+.hear{margin-left:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top2">
+  <div class="gut row1">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">अ</div>
+      <div><b>Read Devanagari</b><span>Sanskrit letters, with Tamil beside them</span></div>
+    </div>
+    <a class="xnav" href="index.html" title="Daily tracker">✓ Tracker</a>
+    <div class="tools">
+      <button id="themeBtn" aria-label="Switch light or dark">◐</button>
+    </div>
+  </div>
+  <nav class="gut" id="tabs">
+    <a href="#vowels">Vowels</a>
+    <a href="#consonants">Consonants</a>
+    <a href="#combine">Letter + vowel</a>
+    <a href="#joined">Joined letters</a>
+    <a href="#words">Read words</a>
+    <a href="#quiz">Quiz</a>
+  </nav>
+</header>
+
+<main class="gut wrap" id="main"></main>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Letters ----------
+   Tamil follows the Kidāmbi PDFs she learns from: ² ³ ⁴ after a letter mark the sounds Tamil has no letter for
+   (² = with breath, ³ = soft/voiced, ⁴ = soft with breath). */
+const VOW = [ // [dv, sign, roman, Tamil letter, Tamil sign, note]
+  ["अ","","a","அ","","short, as in ‘about’"], ["आ","ा","ā","ஆ","ா","long ā"],
+  ["इ","ि","i","இ","ி","short i"], ["ई","ी","ī","ஈ","ீ","long ī"],
+  ["उ","ु","u","உ","ு","short u"], ["ऊ","ू","ū","ஊ","ூ","long ū"],
+  ["ऋ","ृ","ṛ","ரு’","்ரு’","a vowel ‘ṛ’, said like ‘ru’"], ["ॠ","ॄ","ṝ","ரூ’","்ரூ’","long ṛ (rare)"],
+  ["ए","े","e","ஏ","ே","always long in Sanskrit"], ["ऐ","ै","ai","ஐ","ை","ai"],
+  ["ओ","ो","o","ஓ","ோ","always long in Sanskrit"], ["औ","ौ","au","ஔ","ௌ","au"],
+  ["अं","ं","aṃ","அம்","ம்","anusvāra: a nasal hum"], ["अः","ः","aḥ","அ:","",  "visarga: a soft echo ‘ha’"]
+];
+const CON = [ // [group, note, [[dv, roman, Tamil base, mark], …]]
+  ["Throat · kaṇṭhya", "Said at the back of the mouth.", [["क","ka","க",""],["ख","kha","க","²"],["ग","ga","க","³"],["घ","gha","க","⁴"],["ङ","ṅa","ங",""]]],
+  ["Palate · tālavya", "Tongue against the hard palate.", [["च","ca","ச",""],["छ","cha","ச","²"],["ज","ja","ஜ",""],["झ","jha","ஜ","²"],["ञ","ña","ஞ",""]]],
+  ["Roof · mūrdhanya", "Tongue curled back to the roof.", [["ट","ṭa","ட",""],["ठ","ṭha","ட","²"],["ड","ḍa","ட","³"],["ढ","ḍha","ட","⁴"],["ण","ṇa","ண",""]]],
+  ["Teeth · dantya", "Tongue touching the teeth.", [["त","ta","த",""],["थ","tha","த","²"],["द","da","த","³"],["ध","dha","த","⁴"],["न","na","ந",""]]],
+  ["Lips · oṣṭhya", "Said with the lips.", [["प","pa","ப",""],["फ","pha","ப","²"],["ब","ba","ப","³"],["भ","bha","ப","⁴"],["म","ma","ம",""]]],
+  ["Semi-vowels", "Between a vowel and a consonant.", [["य","ya","ய",""],["र","ra","ர",""],["ल","la","ல",""],["व","va","வ",""]]],
+  ["Hissing sounds and ha", "Three kinds of ‘s’, then h.", [["श","śa","ஶ",""],["ष","ṣa","ஷ",""],["स","sa","ஸ",""],["ह","ha","ஹ",""]]],
+  ["Special", "ḷa appears in some texts; kṣa and jña are joined letters learnt as one.", [["ळ","ḷa","ள",""],["क्ष","kṣa","க்ஷ",""],["ज्ञ","jña","ஜ்ஞ",""]]]
+];
+const ALLC = CON.flatMap(g => g[2]);
+
+// One syllable: consonant c + vowel v, in Devanagari, Tamil and roman.
+function syl(c, v){
+  const [cd, cr, ct, mk] = c, [vd, vs, vr, , vts] = v;
+  const dv = vr === "a" ? cd : cd + vs;
+  const ro = cr.slice(0, -1) + vr;
+  let tm;
+  if (vr === "a") tm = ct + mk;
+  else if (vr === "ṛ" || vr === "ṝ") tm = ct + "்" + mk + vts.slice(1);
+  else if (vr === "aṃ") tm = ct + mk + "ம்";
+  else if (vr === "aḥ") tm = ct + mk + ":";
+  else tm = ct + vts + mk;
+  return {dv, tm, ro};
+}
+
+const JOINED = [ // [dv, roman, Tamil, how]
+  ["क्ष","kṣa","க்ஷ","k + ṣa, a shape of its own"], ["ज्ञ","jña","ஜ்ஞ","j + ña, a shape of its own"], ["त्र","tra","த்ர","t + ra: a slanted stroke"],
+  ["श्र","śra","ஶ்ர","ś + ra"], ["प्र","pra","ப்ர","p + ra: a small stroke at the foot"], ["ग्र","gra","க்³ர","g + ra"],
+  ["र्क","rka","ர்க","r before a letter: a hook on top (repha)"], ["र्म","rma","ர்ம","r + ma, the hook on top"],
+  ["द्ध","ddha","த்³த⁴","d + dha, stacked"], ["द्व","dva","த்³வ","d + va, stacked"], ["द्य","dya","த்³ய","d + ya"],
+  ["त्त","tta","த்த","t + ta"], ["न्न","nna","ந்ந","n + na"], ["स्त","sta","ஸ்த","s + ta: the s loses its upright"],
+  ["स्व","sva","ஸ்வ","s + va"], ["ह्म","hma","ஹ்ம","h + ma"], ["ङ्ग","ṅga","ங்க³","ṅ + ga"], ["ञ्च","ñca","ஞ்ச","ñ + ca"],
+  ["ण्ड","ṇḍa","ண்ட³","ṇ + ḍa"], ["न्द","nda","ந்த³","n + da"], ["म्ब","mba","ம்ப³","m + ba"], ["श्व","śva","ஶ்வ","ś + va"]
+];
+const WORDS = [ // [dv, roman, Tamil, meaning]
+  ["राम","rāma","ராம","Rāma"], ["कृष्ण","kṛṣṇa","க்ரு’ஷ்ண","Kṛṣṇa"], ["गणेश","gaṇeśa","க³ணேஶ","Gaṇeśa"], ["लक्ष्मी","lakṣmī","லக்ஷ்மீ","Lakṣmī"],
+  ["नमः","namaḥ","நம:","salutation"], ["श्रीः","śrīḥ","ஶ்ரீ:","Śrī"], ["देवी","devī","தே³வீ","the Goddess"], ["हरिः","hariḥ","ஹரி:","Hari"],
+  ["गोविन्द","govinda","கோ³விந்த³","Govinda"], ["नारायण","nārāyaṇa","நாராயண","Nārāyaṇa"], ["शिव","śiva","ஶிவ","Śiva"], ["भक्तिः","bhaktiḥ","ப⁴க்தி:","devotion"],
+  ["वेङ्कटेश","veṅkaṭeśa","வேங்கடேஶ","Veṅkaṭeśa"], ["अष्टभुज","aṣṭabhuja","அஷ்டபு⁴ஜ","eight-armed"], ["भागवतम्","bhāgavatam","பா⁴க³வதம்","the Bhāgavatam"], ["श्लोकः","ślokaḥ","ஶ்லோக:","a verse"],
+  ["गुरुः","guruḥ","கு³ரு:","teacher"], ["सरस्वती","sarasvatī","ஸரஸ்வதீ","Sarasvatī"], ["हनुमान्","hanumān","ஹநுமாந்","Hanumān"], ["धर्मः","dharmaḥ","த⁴ர்ம:","dharma"]
+];
+
+/* ---------- Hearing a letter (only where the device has a Hindi or Sanskrit voice) ---------- */
+let voice = null;
+function pickVoice(){ const vs = speechSynthesis.getVoices(); voice = vs.find(x => /^sa/i.test(x.lang)) || vs.find(x => /^hi/i.test(x.lang)) || vs.find(x => /^mr/i.test(x.lang)) || null; document.body.classList.toggle("canhear", !!voice); }
+if ("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(t){ if (!voice) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = .7; speechSynthesis.speak(u); }
+const hearNote = () => voice ? `<p class="muted" style="margin:6px 0 0">Tap any letter to hear it.</p>` : `<p class="muted" style="margin:6px 0 0">Tap a letter to hear it, where the phone or computer has a Hindi voice installed.</p>`;
+
+const tile = (dv, tm, ro, title) => `<button class="tile" data-say="${esc(dv)}"${title ? ` title="${esc(title)}"` : ""}><span class="dv">${esc(dv)}</span><span class="tm">${esc(tm)}</span><span class="ro">${esc(ro)}</span></button>`;
+function wireSay(root){ root.querySelectorAll("[data-say]").forEach(b => b.onclick = () => say(b.dataset.say)); }
+
+/* ---------- Views ---------- */
+const V = {};
+V.vowels = () => `<div class="card">
+    <h2>Vowels · svara</h2>
+    <p class="lead" style="margin-top:6px">Sanskrit has 14 vowel sounds. Each has a full letter (used at the start of a word) and a small sign that joins a consonant.</p>
+    ${hearNote()}
+    <div class="tiles">${VOW.map(v => tile(v[0], v[3], v[2], v[5])).join("")}</div>
+  </div>
+  <div class="card">
+    <h2>How the Tamil marks work</h2>
+    <p class="muted" style="margin:6px 0 0">Tamil has one letter where Sanskrit has four, so her PDFs add a small number after it:</p>
+    <div class="key">
+      <div><b class="tm">க</b> · <span class="dv">क</span> ka — plain</div>
+      <div><b class="tm">க²</b> · <span class="dv">ख</span> kha — with a puff of breath</div>
+      <div><b class="tm">க³</b> · <span class="dv">ग</span> ga — soft (voiced)</div>
+      <div><b class="tm">க⁴</b> · <span class="dv">घ</span> gha — soft, with breath</div>
+    </div>
+    <p class="muted" style="margin:10px 0 0">The same goes for ச ட த ப. <b class="tm">ஶ ஷ ஸ ஹ ஜ</b> are the grantha letters she already reads.</p>
+  </div>`;
+V.consonants = () => `<div class="card">
+    <h2>Consonants · vyañjana</h2>
+    <p class="lead" style="margin-top:6px">Each letter carries a short <b>a</b> unless a vowel sign changes it. The first 25 come in five rows by where they are said, and each row runs plain · breath · soft · soft-with-breath · nasal.</p>
+    ${hearNote()}
+    ${CON.map(([g, n, cs]) => `<div class="grp"><h3>${esc(g)}</h3><p>${esc(n)}</p><div class="tiles">${cs.map(c => tile(c[0], c[2] + c[3], c[1])).join("")}</div></div>`).join("")}
+  </div>`;
+let curC = 0;
+V.combine = () => {
+  const c = ALLC[curC];
+  return `<div class="card">
+    <h2>Letter + vowel · bārākhaḍī</h2>
+    <p class="lead" style="margin-top:6px">Pick a consonant to see it with every vowel sign — the way the primer drills them, row by row.</p>
+    <div class="picker" id="picker">${ALLC.map((x, i) => `<button class="${i === curC ? "on" : ""}" data-i="${i}">${esc(x[0])}</button>`).join("")}</div>
+    ${hearNote()}
+    <div class="tiles">${VOW.map(v => { const s = syl(c, v); return tile(s.dv, s.tm, s.ro); }).join("")}</div>
+    <div class="tip" style="margin-top:14px">Sign by sign: <b>ा</b> after · <b>ि</b> before (but said after) · <b>ी</b> after · <b>ु ू ृ</b> below · <b>े ै</b> on top · <b>ो ौ</b> after, with a top stroke · <b>ं</b> a dot on top · <b>ः</b> two dots after.</div>
+  </div>`;
+};
+V.joined = () => `<div class="card">
+    <h2>Joined letters · saṃyuktākṣara</h2>
+    <p class="lead" style="margin-top:6px">When two consonants meet with no vowel between them, they join. Most keep a recognisable piece of each letter; a few take a new shape.</p>
+    ${hearNote()}
+    <div class="tiles">${JOINED.map(j => tile(j[0], j[2], j[1], j[3])).join("")}</div>
+    <div class="tip" style="margin-top:14px">A small slanted stroke under a letter, <b class="dv">क्</b>, is the <b>virāma</b>: it removes the short a. Tamil shows the same with its dot: <b class="tm">க்</b>.</div>
+  </div>`;
+V.words = () => `<div class="card">
+    <h2>Read words</h2>
+    <p class="lead" style="margin-top:6px">Words from her slokas. Read each one aloud, then tap it to check.</p>
+    <div class="words">${WORDS.map(w => `<button class="word" data-say="${esc(w[0])}"><span class="dv">${esc(w[0])}</span><span class="ans"><span class="tm">${esc(w[2])}</span><br><span class="ro">${esc(w[1])} · ${esc(w[3])}</span></span></button>`).join("")}</div>
+    <p style="margin-top:12px"><button id="hideAll">Hide all again</button></p>
+  </div>`;
+
+/* Quiz: a Devanagari syllable, four Tamil choices (or the other way round). */
+let QS = {mode: "dv", pool: "letters", q: null, score: 0, tries: 0, streak: 0, done: false};
+function pool(){
+  if (QS.pool === "letters") return [...VOW.map(v => ({dv: v[0], tm: v[3], ro: v[2]})), ...ALLC.map(c => ({dv: c[0], tm: c[2] + c[3], ro: c[1]}))];
+  if (QS.pool === "signs") return ALLC.slice(0, 33).flatMap(c => VOW.filter((v, i) => i > 0 && i < 12 && v[2] !== "ṝ").map(v => syl(c, v)));
+  return WORDS.map(w => ({dv: w[0], tm: w[2], ro: w[1]}));
+}
+function newQ(){
+  const P = pool(), right = P[Math.floor(Math.random() * P.length)];
+  const opts = [right];
+  let guard = 0;
+  while (opts.length < 4 && guard++ < 200){ const x = P[Math.floor(Math.random() * P.length)]; if (!opts.some(o => o.tm === x.tm || o.dv === x.dv)) opts.push(x); }
+  opts.sort(() => Math.random() - .5);
+  QS.q = {right, opts}; QS.done = false;
+}
+V.quiz = () => {
+  if (!QS.q) newQ();
+  const {right, opts} = QS.q, dvAsk = QS.mode === "dv";
+  return `<div class="card qbox">
+    <h2>Quiz</h2>
+    <div><span class="seg" id="qmode"><button data-m="dv" class="${dvAsk ? "on" : ""}">Devanagari → Tamil</button><button data-m="tm" class="${dvAsk ? "" : "on"}">Tamil → Devanagari</button></span></div>
+    <div><span class="seg" id="qpool"><button data-p="letters" class="${QS.pool === "letters" ? "on" : ""}">Letters</button><button data-p="signs" class="${QS.pool === "signs" ? "on" : ""}">With vowel signs</button><button data-p="words" class="${QS.pool === "words" ? "on" : ""}">Words</button></span></div>
+    <div class="qbig ${dvAsk ? "dv" : "tm"}"${QS.pool === "words" ? ' style="font-size:2.6rem"' : ""}>${esc(dvAsk ? right.dv : right.tm)}</div>
+    <div class="qopts" id="qopts">${opts.map((o, i) => `<button data-i="${i}" class="${dvAsk ? "tm" : "dv"}">${esc(dvAsk ? o.tm : o.dv)}</button>`).join("")}</div>
+    <p class="ro" id="qro" style="margin-top:10px;min-height:1.2em"></p>
+    <div class="qmeta"><span>Score ${QS.score} / ${QS.tries}</span><span>Streak ${QS.streak}</span></div>
+    <p style="margin-top:12px"><button class="primary" id="qnext"${QS.done ? "" : " hidden"}>Next →</button></p>
+  </div>`;
+};
+
+/* ---------- Router ---------- */
+let VIEW = "vowels";
+function render(){
+  VIEW = (location.hash || "#vowels").slice(1); if (!V[VIEW]) VIEW = "vowels";
+  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + VIEW));
+  const m = $("#main"); m.innerHTML = V[VIEW](); wireSay(m);
+  if (VIEW === "combine") m.querySelectorAll("#picker button").forEach(b => b.onclick = () => { curC = +b.dataset.i; render(); });
+  if (VIEW === "words"){
+    m.querySelectorAll(".word").forEach(b => b.addEventListener("click", () => b.classList.add("open")));
+    $("#hideAll").onclick = () => m.querySelectorAll(".word").forEach(b => b.classList.remove("open"));
+  }
+  if (VIEW === "quiz"){
+    m.querySelectorAll("#qmode button").forEach(b => b.onclick = () => { QS.mode = b.dataset.m; render(); });
+    m.querySelectorAll("#qpool button").forEach(b => b.onclick = () => { QS.pool = b.dataset.p; newQ(); render(); });
+    m.querySelectorAll("#qopts button").forEach(b => b.onclick = () => {
+      if (QS.done) return;
+      const o = QS.q.opts[+b.dataset.i], ok = o === QS.q.right;
+      QS.done = true; QS.tries++; if (ok){ QS.score++; QS.streak++; } else QS.streak = 0;
+      m.querySelectorAll("#qopts button").forEach((x, i) => { if (QS.q.opts[i] === QS.q.right) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
+      $("#qro").textContent = QS.q.right.dv + " · " + QS.q.right.tm + " · " + QS.q.right.ro;
+      m.querySelector(".qmeta").innerHTML = `<span>Score ${QS.score} / ${QS.tries}</span><span>Streak ${QS.streak}</span>`;
+      $("#qnext").hidden = false; say(QS.q.right.dv);
+    });
+    $("#qnext").onclick = () => { newQ(); render(); };
+  }
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", render);
+
+/* Theme, shared with every page (localStorage "sl-theme"). */
+(() => { let th = null; try { th = JSON.parse(localStorage.getItem("sl-theme")); } catch(e){} if (th) document.documentElement.dataset.theme = th; })();
+$("#themeBtn").onclick = () => { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; try { localStorage.setItem("sl-theme", JSON.stringify(r.dataset.theme)); } catch(e){} };
+try { localStorage.setItem("sl-last", JSON.stringify({f: "devanagari.html", t: document.title})); } catch(e){}
+render();
+})();
+</script>
+</body>
+</html>
