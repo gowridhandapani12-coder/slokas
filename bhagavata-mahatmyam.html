@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bhagavata Mahatmyam</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="sloka.css">
+<script src="auth.js"></script>
+<style>
+.big-verse{font-family:var(--f-verse);font-size:1.15rem;line-height:1.7;margin-top:10px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<template id="overview">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Padma Purāṇa · Bhāgavata Māhātmyam 1 · Sanskrit · 15 verses</p>
+          <div class="ttl" id="heroTitle"></div>
+          <h1>Bhagavata Mahatmyam</h1>
+          <p class="lead" style="margin-top:8px">“The glory of the Bhāgavatam”, traditionally chanted before a Bhāgavata saptāha. At Naimiṣa, Śaunaka asks Sūta for the surest path in the age of Kali, and Sūta answers: the Śrīmad Bhāgavatam. Then comes the story of Bhakti, whom Nārada met in Vṛndāvana.</p>
+        </div>
+        <div class="card ring" id="ringCard"></div>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><span>From</span><b>Padma Purāṇa</b><span>Uttara-khaṇḍa, Bhāgavata Māhātmyam</span></div>
+        <div class="fact"><span>This page</span><b>Chapter 1 selection</b><span>verses 1–12 and 48–50</span></div>
+        <div class="fact"><span>Speakers</span><b>Śaunaka · Sūta · Bhakti</b><span>at Naimiṣa forest</span></div>
+        <div class="fact"><span>Metre</span><b>Anuṣṭubh</b><span>verse 2 is vasantatilakā</span></div>
+        <div class="fact"><span>Whole work</span><b>6 chapters</b><span>about 500 verses</span></div>
+        <div class="fact"><span>Text</span><b>Standard edition</b><span>not in her Bhāgavatam PDFs</span></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>The shape of the passage</h2><span class="muted" style="font-size:.85rem">Tap a block to open it</span></div>
+        <div class="gems" id="gems" style="margin-top:14px"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>Bhakti was born in the Tamil land</h2>
+          <p class="muted" style="margin:6px 0 4px">Verse 48: Bhakti herself says she was born in Drāviḍa, grew in Karṇāṭaka, and became old in Gujarāt — then grew young again in Vṛndāvana.</p>
+          <div class="big-verse" id="dravida"></div>
+        </div>
+        <div class="card">
+          <h2>Better than a wish-gem</h2>
+          <div class="tip">Verse 8: the <b>cintāmaṇi</b> gives worldly happiness, the <b>kalpa tree</b> gives the joys of heaven — but a <b>pleased guru</b> gives Vaikuṇṭha, which even yogis find hard to reach.</div>
+          <div class="tip" style="margin-top:10px">Verse 11: the Bhāgavatam was spoken in Kali by <b>the parrot</b> — Śuka, whose name means parrot.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Remember the openings</h2>
+        <p class="muted" style="margin:6px 0 14px">The first sound of each verse, in order.</p>
+        <div class="mn" id="openings"></div>
+        <div class="tip" style="margin-top:14px">Verse 1, <b>saccidānanda-rūpāya</b>, is often chanted on its own before any Kṛṣṇa kathā.</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><h2>Pictures in the passage</h2><span class="muted" style="font-size:.85rem">Tap one to see the word in its verse</span></div>
+        <div class="icons" id="icons" style="margin-top:14px"></div>
+      </div>
+</template>
+<script>
+const SLOKA = (() => {
+// "dv|meaning|breakdown; dv|meaning; …" → [[dv, meaning, breakdown], …]. A ";" inside a meaning stays with it.
+const W = s => s.split(";").reduce((a, x) => { if (!x.includes("|")) { a[a.length - 1][1] += ";" + x; return a; } a.push(x.split("|").map(y => y.trim())); return a; }, []).map(([dv, g, b]) => [dv, g, b || g]);
+const M = {
+  anu: {meter:"anushtubh"},
+  vt:  {meter:"vasantatilaka", pat:"GGLGLLLGLLGLGx", meterNote:"Vasantatilakā: 14 syllables a quarter — long–long–short–long, short–short–short–long…"}
+};
+const P1 = "Invocation", P2 = "Śaunaka asks", P3 = "Sūta answers", P4 = "Bhakti's story";
+const v = (n, m, part, hook, tip, q, en, ta, extra) => Object.assign({id:"v" + n, n:"1." + n, label:"Verse 1." + n, part, hook, tip, lines:q.map(W), en, ta}, M[m], extra || {});
+const VERSES = [
+ v(1, "anu", P1, "We bow to Śrī Kṛṣṇa — being, awareness and bliss — the cause of the world's creation, who destroys the three kinds of suffering.",
+  "<b>sat · cit · ānanda</b> — existence, consciousness, bliss. <b>tāpa-traya</b>: suffering from oneself, from other beings, and from nature.",
+  ["सच्चिदानन्दरूपाय|whose form is being, awareness and bliss|sat · cit · ānanda · rūpa; विश्वोत्पत्त्यादिहेतवे|the cause of the world's creation and the rest|viśva · utpatti · ādi · hetu",
+   "तापत्रयविनाशाय|who destroys the three sufferings|tāpa · traya · vināśa; श्रीकृष्णाय|to Śrī Kṛṣṇa|śrī · kṛṣṇa; वयं|we|vayam; नुमः|bow|numaḥ"],
+  "We bow to Śrī Kṛṣṇa, whose form is being, awareness and bliss, who is the cause of the creation, keeping and ending of the world, and who destroys the three kinds of suffering.",
+  "சத்-சித்-ஆனந்த வடிவினனும், உலகின் படைப்பு முதலியவற்றுக்குக் காரணனும், மூவகைத் துன்பங்களை அழிப்பவனுமான ஸ்ரீகிருஷ்ணனை நாங்கள் வணங்குகிறோம்.",
+  {kind:"dhyana"}),
+ v(2, "vt", P1, "I bow to the sage Śuka, the heart of all beings. When he left home as a boy, Vyāsa cried “My son!”, and the trees answered for him.",
+  "Also Bhāgavatam 1.2.2. <b>taravo 'bhinedus</b> — Śuka was so one with everything that the trees replied.",
+  ["यं|whom; प्रव्रजन्तमनुपेतमपेतकृत्यं|leaving home, before his sacred thread, free of all duties|pravrajantam · anupetam · apeta · kṛtyam",
+   "द्वैपायनो|Vyāsa|dvaipāyana; विरहकातर|anxious at the parting|viraha · kātara; आजुहाव|called out|ājuhāva",
+   "पुत्रेति|“O son!”|putra · iti; तन्मयतया|being one with him|tanmayatayā; तरवोऽभिनेदुस्|the trees answered|taravaḥ · abhineduḥ",
+   "तं|to him; सर्वभूतहृदयं|the heart of all beings|sarva · bhūta · hṛdaya; मुनिमानतोऽस्मि|to the sage I bow|munim · ānataḥ · asmi"],
+  "When Śuka left home to renounce the world, before even his sacred-thread ceremony and free of all duties, Vyāsa, pained at the parting, called out “My son!” — and the trees, one with Śuka, answered. I bow to that sage, the heart of all beings.",
+  "உபநயனமும் ஆகாமல், கடமைகள் எதுவுமின்றி, துறவுக்காகப் புறப்பட்ட சுகரைப் பிரிவால் வருந்திய வியாசர் “மகனே!” என்று அழைத்தார்; சுகருடன் ஒன்றியிருந்த மரங்களே பதில் சொன்னன. எல்லா உயிர்களின் இதயமான அந்த முனிவரை வணங்குகிறேன்.",
+  {kind:"dhyana"}),
+ v(3, "anu", P2, "At Naimiṣa, Śaunaka — skilled at tasting the nectar of sacred stories — greeted the wise Sūta and spoke.",
+  "The scene: the sages of Naimiṣa forest, gathered for a long sacrifice.",
+  ["नैमिषे|at Naimiṣa|naimiṣa; सूतमासीनमभिवाद्य|greeting Sūta who was seated|sūtam · āsīnam · abhivādya; महामतिम्|the wise|mahā · mati",
+   "कथामृतरसास्वादकुशलः|skilled at tasting the nectar of stories|kathā · amṛta · rasa · āsvāda · kuśala; शौनकोऽब्रवीत्|Śaunaka said|śaunakaḥ · abravīt"],
+  "At Naimiṣa, Śaunaka, skilled at tasting the nectar of sacred stories, greeted the wise Sūta who was seated there, and said:",
+  "நைமிசாரண்யத்தில் அமர்ந்திருந்த ஞானியான சூதரை வணங்கி, கதை அமுதத்தைச் சுவைப்பதில் வல்லவரான சௌனகர் சொன்னார்:"),
+ v(4, "anu", P2, "Sūta, bright as ten million suns that destroy the darkness of ignorance, tell me the essence of the stories — a tonic for my ears.",
+  "Śaunaka speaks. <b>karṇa-rasāyanam</b> — medicine for the ears.",
+  ["अज्ञानध्वान्तविध्वंसकोटिसूर्यसमप्रभ|O you who shine like ten million suns destroying the darkness of ignorance|ajñāna · dhvānta · vidhvaṃsa · koṭi · sūrya · sama · prabha",
+   "सूताख्याहि|O Sūta, tell|sūta · ākhyāhi; कथासारं|the essence of the stories|kathā · sāra; मम|my; कर्णरसायनम्|a tonic for the ears|karṇa · rasāyana"],
+  "O Sūta, who shine like ten million suns destroying the darkness of ignorance — tell me the essence of all sacred stories, a tonic for my ears.",
+  "அறியாமை இருளை அழிக்கும் கோடி சூரியர்களுக்கு இணையான ஒளியுடைய சூதரே, என் காதுகளுக்கு அமுதமான கதைகளின் சாரத்தைச் சொல்லுங்கள்."),
+ v(5, "anu", P2, "How do the devotees of Viṣṇu gain bhakti, knowledge and detachment, grow in discernment, and throw off the spell of māyā?",
+  "Three companions that will reappear: <b>bhakti · jñāna · virāga</b>.",
+  ["भक्तिज्ञानविरागाप्तो|gained through devotion, knowledge and detachment|bhakti · jñāna · virāga · āpta; विवेको|discernment|viveka; वर्धते|grows|vardhate; महान्|great",
+   "मायामोहनिरासश्च|and the removal of māyā's delusion|māyā · moha · nirāsaḥ · ca; वैष्णवैः|by Vaiṣṇavas|vaiṣṇava; क्रियते|is done|kriyate; कथम्|how"],
+  "How does great discernment, gained through devotion, knowledge and detachment, grow — and how do the Vaiṣṇavas throw off the delusion of māyā?",
+  "பக்தி, ஞானம், வைராக்கியம் இவற்றால் பெரும் விவேகம் எப்படி வளர்கிறது? வைஷ்ணவர்கள் மாயையின் மயக்கத்தை எப்படி நீக்குகிறார்கள்?"),
+ v(6, "anu", P2, "In this terrible Kali age, most souls have become demon-like. What is the best way to purify such troubled beings?",
+  "<b>ghore kalau</b> — in the dreadful age of Kali.",
+  ["इह|here; घोरे|terrible|ghora; कलौ|in Kali|kali; प्रायो|mostly|prāyaḥ; जीवश्चासुरतां|the soul, demon-nature|jīvaḥ · ca · āsuratām; गतः|has gone to",
+   "क्लेशाक्रान्तस्य|overcome by suffering|kleśa · ākrānta; तस्यैव|of that very one|tasya · eva; शोधने|for purifying|śodhana; किं|what; परायणम्|the best means"],
+  "Here in the terrible age of Kali, the soul has mostly taken on a demonic nature. What is the best means of purifying it, overcome as it is by suffering?",
+  "இந்தக் கொடிய கலியுகத்தில் பெரும்பாலும் ஜீவன் அசுரத்தன்மை அடைந்துவிட்டான். துன்பத்தில் மூழ்கிய அவனைத் தூய்மைப்படுத்தச் சிறந்த வழி எது?"),
+ v(7, "anu", P2, "Tell me now the practice that is the best of all good things, the purest of the pure, which always brings one to Kṛṣṇa.",
+  "<b>śreyasāṃ śreyaḥ · pāvanānāṃ pāvanam</b> — the best of the best, the purest of the pure.",
+  ["श्रेयसां|of good things|śreyas; यद्भवेच्छ्रेयः|which is the best|yat · bhavet · śreyaḥ; पावनानां|of purifiers|pāvana; च|and; पावनम्|the purifier",
+   "कृष्णप्राप्तिकरं|which brings one to Kṛṣṇa|kṛṣṇa · prāpti · kara; शश्वत्साधनं|the lasting practice|śaśvat · sādhanam; तद्वदाधुना|tell that now|tat · vada · adhunā"],
+  "Tell me now that lasting practice which is the best of all good things, the purifier of all purifiers, and which brings one to Kṛṣṇa.",
+  "நன்மைகளில் சிறந்ததும், தூய்மை தருவனவற்றில் தூயதும், கிருஷ்ணனை அடையச் செய்வதுமான நிலையான சாதனையை இப்போது சொல்லுங்கள்."),
+ v(8, "anu", P2, "The wish-gem gives worldly joy, the wish-tree heavenly wealth — but a guru who is pleased gives Vaikuṇṭha, hard even for yogis.",
+  "A ladder of three gifts: <b>cintāmaṇi → suradru → guru</b>.",
+  ["चिन्तामणिर्लोकसुखं|the wish-gem, worldly happiness|cintāmaṇiḥ · loka · sukham; सुरद्रुः|the tree of the gods|sura · dru; स्वर्गसम्पदम्|heavenly wealth|svarga · sampad",
+   "प्रयच्छति|gives|prayacchati; गुरुः|the guru; प्रीतो|pleased|prīta; वैकुण्ठं|Vaikuṇṭha; योगिदुर्लभम्|hard even for yogis to reach|yogi · durlabha"],
+  "The wish-fulfilling gem gives worldly happiness and the wish-fulfilling tree gives the wealth of heaven, but a guru who is pleased gives Vaikuṇṭha, which is hard even for yogis to attain.",
+  "சிந்தாமணி உலக இன்பத்தைத் தரும்; கற்பக மரம் சுவர்க்கச் செல்வத்தைத் தரும்; ஆனால் மகிழ்ந்த குரு, யோகிகளுக்கும் அரிதான வைகுண்டத்தையே தருவார்."),
+ v(9, "anu", P3, "Sūta replied: Śaunaka, because your heart is full of love, I will tell you, after thought, what is the conclusion of all teachings and destroys the fear of saṃsāra.",
+  "Sūta speaks. <b>sarva-siddhānta-niṣpannam</b> — what all the scriptures arrive at.",
+  ["प्रीतिः|love|prīti; शौनक|O Śaunaka; चित्ते|in the heart|citta; ते|your; ह्यतो|so therefore|hi · ataḥ; वच्मि|I speak|vacmi; विचार्य|having reflected|vicārya; च|and",
+   "सर्वसिद्धान्तनिष्पन्नं|arrived at by all doctrines|sarva · siddhānta · niṣpanna; संसारभयनाशनम्|which destroys the fear of saṃsāra|saṃsāra · bhaya · nāśana"],
+  "O Śaunaka, there is love in your heart, so after reflection I will tell you what all the teachings conclude, and what destroys the fear of saṃsāra.",
+  "சௌனகரே, உங்கள் மனத்தில் அன்பு இருப்பதால், ஆராய்ந்து சொல்கிறேன் — எல்லாச் சித்தாந்தங்களின் முடிவும், சம்சார பயத்தை அழிப்பதுமானதை."),
+ v(10, "anu", P3, "It swells the flood of bhakti and is the cause of Kṛṣṇa's delight. I will tell it to you — listen with full attention.",
+  "<b>sāvadhānatayā śṛṇu</b> — listen carefully: the cue to sit up.",
+  ["भक्त्योघवर्धनं|which swells the flood of devotion|bhakti · ogha · vardhana; यच्च|which also|yat · ca; कृष्णसन्तोषहेतुकम्|which causes Kṛṣṇa's delight|kṛṣṇa · santoṣa · hetuka",
+   "तदहं|that I|tat · aham; तेऽभिधास्यामि|will tell you|te · abhidhāsyāmi; सावधानतया|attentively|sāvadhānatā; शृणु|listen"],
+  "That which swells the flood of devotion and delights Kṛṣṇa — I will tell it to you. Listen attentively.",
+  "பக்தி வெள்ளத்தைப் பெருக்குவதும், கிருஷ்ணனுக்கு மகிழ்ச்சி தருவதுமான அதை உங்களுக்குச் சொல்கிறேன் — கவனமாகக் கேளுங்கள்."),
+ v(11, "anu", P3, "To end the terror of being swallowed by the serpent of Time, the Śrīmad Bhāgavatam was spoken in Kali by the parrot, Śuka.",
+  "<b>kāla-vyāla</b> — Time as a snake. <b>kīreṇa</b> — by the parrot.",
+  ["कालव्यालमुखग्रासत्रासनिर्णाशहेतवे|to end the terror of being swallowed by the jaws of the serpent Time|kāla · vyāla · mukha · grāsa · trāsa · nirṇāśa · hetu",
+   "श्रीमद्भागवतं|the Śrīmad Bhāgavatam|śrīmat · bhāgavata; शास्त्रं|scripture|śāstra; कलौ|in Kali|kali; कीरेण|by the parrot (Śuka)|kīra; भाषितम्|was spoken|bhāṣita"],
+  "To destroy the terror of being swallowed by the jaws of the serpent of Time, the scripture Śrīmad Bhāgavatam was spoken in the age of Kali by Śuka, the parrot.",
+  "காலம் என்ற பாம்பின் வாயில் விழுங்கப்படும் அச்சத்தை அழிக்க, கலியுகத்தில் கிளியான சுகரால் ஸ்ரீமத் பாகவத சாஸ்திரம் சொல்லப்பட்டது."),
+ v(12, "anu", P3, "There is nothing else that purifies the mind like this. Only by merit from past lives does one come to the Bhāgavatam.",
+  "<b>tadā bhāgavataṃ labhet</b> — finding this book is itself a blessing.",
+  ["एतस्मादपरं|other than this|etasmāt · aparam; किञ्चिन्मनःशुद्ध्यै|anything, for purifying the mind|kiñcit · manaḥ · śuddhyai; न|not; विद्यते|exists",
+   "जन्मान्तरे|in another birth|janma · antara; भवेत्पुण्यं|if there is merit|bhavet · puṇyam; तदा|then; भागवतं|the Bhāgavatam; लभेत्|one obtains"],
+  "There is nothing other than this for purifying the mind. Only when there is merit from past lives does one obtain the Bhāgavatam.",
+  "மனத்தைத் தூய்மைப்படுத்த இதைவிட வேறு எதுவும் இல்லை. முற்பிறவிப் புண்ணியம் இருந்தால் மட்டுமே பாகவதம் கிடைக்கும்."),
+ v(48, "anu", P4, "Bhakti tells Nārada: I was born in the Drāviḍa land, grew up in Karṇāṭaka, lived here and there in Mahārāṣṭra, and grew old in Gujarāt.",
+  "Nārada found a young woman weeping beside her two old sons, Jñāna and Vairāgya. This is her story. <b>utpannā drāviḍe</b> — born in the Tamil country.",
+  ["उत्पन्ना|born|utpannā; द्राविडे|in the Drāviḍa land|drāviḍa; साहं|I, that one|sā · aham; वृद्धिं|growth|vṛddhi; कर्णाटके|in Karṇāṭaka; गता|went to",
+   "क्वचित्क्वचिन्महाराष्ट्रे|here and there in Mahārāṣṭra|kvacit · kvacit · mahārāṣṭre; गुर्जरे|in Gujarāt|gurjara; जीर्णतां|old age|jīrṇatā; गता|reached"],
+  "I was born in the Drāviḍa land and grew up in Karṇāṭaka; I lived here and there in Mahārāṣṭra, and in Gujarāt I grew old.",
+  "நான் திராவிட நாட்டில் பிறந்தேன்; கர்நாடகத்தில் வளர்ந்தேன்; மகாராஷ்டிரத்தில் அங்கங்கே இருந்தேன்; குஜராத்தில் முதுமை அடைந்தேன்."),
+ v(49, "anu", P4, "There, through the dreadful Kali age and hypocrites, my limbs were broken; I grew weak for a long time, and my sons with me.",
+  "<b>pākhaṇḍaiḥ khaṇḍitāṅgakā</b> — wounded by false teachers.",
+  ["तत्र|there; घोरकलेर्योगात्|through contact with the dreadful Kali|ghora · kaleḥ · yogāt; पाखण्डैः|by hypocrites|pākhaṇḍa; खण्डिताङ्गका|with broken limbs|khaṇḍita · aṅgakā",
+   "दुर्बलाहं|weak, I|durbalā · aham; चिरं|for long|ciram; याता|went|yātā; पुत्राभ्यां|my two sons|putra; सह|together with; मन्दताम्|feebleness|mandatā"],
+  "There, by contact with the dreadful Kali age, my limbs were broken by hypocrites. I became weak and for a long time grew feeble, together with my two sons.",
+  "அங்கே கொடிய கலியின் தொடர்பால், போலி வேடதாரிகளால் என் அங்கங்கள் சிதைந்தன. என் இரு மகன்களுடன் நானும் நீண்டகாலம் பலவீனமடைந்தேன்."),
+ v(50, "anu", P4, "But when I came to Vṛndāvana, I became new again, beautiful — truly young, in my most lovely form.",
+  "Vṛndāvana makes Bhakti young again — but her sons stay old. Nārada later revives them with a Bhāgavata saptāha.",
+  ["वृन्दावनं|Vṛndāvana; पुनः|again; प्राप्य|reaching|prāpya; नवीनेव|as if new|navīnā · iva; सुरूपिणी|beautiful|surūpiṇī",
+   "जाताहं|I have become|jātā · aham; युवती|young; सम्यक्प्रेष्ठरूपा|fully, in the loveliest form|samyak · preṣṭha · rūpā; तु|indeed; साम्प्रतम्|now"],
+  "On reaching Vṛndāvana, I became new and beautiful again; now I am truly young, in my loveliest form.",
+  "மீண்டும் பிருந்தாவனத்தை அடைந்ததும், புதியவள் போல அழகியானேன்; இப்போது முழுமையான இளமையுடன், மிக அழகான வடிவில் இருக்கிறேன்.")
+];
+const ICONS = [
+  {t:"Trees answer", w:"तरवोऽभिनेदुस्", v:"v2", d:"one with Śuka", svg:'<path d="M17 30v-9M17 21c-6 0-9-4-9-8s4-8 9-8 9 4 9 8-3 8-9 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 30h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {t:"Ten million suns", w:"कोटिसूर्यसमप्रभ", v:"v4", d:"Sūta's brightness", svg:'<circle cx="17" cy="17" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 3v5M17 26v5M3 17h5M26 17h5M7 7l3.5 3.5M23.5 23.5L27 27M27 7l-3.5 3.5M10.5 23.5L7 27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {t:"Wish-gem", w:"चिन्तामणिर्लोकसुखं", v:"v8", d:"worldly joy only", svg:'<path d="M9 8h16l5 7-13 14L4 15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 15h26M13 8l4 21 4-21" fill="none" stroke="currentColor" stroke-width="1.5"/>'},
+  {t:"Serpent of Time", w:"कालव्यालमुखग्रासत्रासनिर्णाशहेतवे", v:"v11", d:"the fear the Bhāgavatam ends", svg:'<path d="M6 26c4 2 8-2 6-6s-6-6-2-10 10 0 14-2 4-5 4-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="27" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/>'},
+  {t:"The parrot", w:"कीरेण", v:"v11", d:"Śuka, the speaker", svg:'<path d="M22 6c-6 0-10 5-10 11 0 4 2 8 5 10l-6 3M22 6c3 0 5 2 5 5l-4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="10" r="1.2" fill="currentColor"/>'},
+  {t:"Vṛndāvana", w:"वृन्दावनं", v:"v50", d:"where Bhakti grows young", svg:'<path d="M5 28h24M10 28V16M10 16c-4 0-5-3-5-5s3-4 5-4 5 2 5 4-1 5-5 5zM24 28V12M24 12c-3 0-5-2-5-5s2-4 5-4 5 1 5 4-2 5-5 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'}
+];
+return {
+  key:"bmh", titleDv:"भागवतमाहात्म्यम्", verses:VERSES, icons:ICONS,
+  meter:{name:"Anuṣṭubh", kind:"anushtubh",
+    intro:"The passage is in <b>anuṣṭubh</b>, the storytelling metre: 8 syllables a quarter, two quarters to a line. Verse 2, the bow to Śuka, is in the longer <b>vasantatilakā</b> (14 syllables a quarter).",
+    quiz:{q:"In verse 48, where does Bhakti say she was born?", opts:["In the Drāviḍa (Tamil) land","In Vṛndāvana","In Gujarāt","In Naimiṣa forest"],
+      why:"<b>utpannā drāviḍe sāham</b> — she was born in the Drāviḍa land, grew in Karṇāṭaka, and grew old in Gujarāt before becoming young again in Vṛndāvana."}},
+  overview({R}){
+    document.getElementById("dravida").innerHTML = VERSES[12].L.map(l => l.words.map(w => R(w[0])).join(" ")).join("<br>");
+  }
+};
+})();
+</script>
+<script src="sloka.js"></script>
+</body>
+</html>
